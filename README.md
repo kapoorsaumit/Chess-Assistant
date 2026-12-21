@@ -1,6 +1,10 @@
 # Chess Assistant
 
-**Master build prompt for Opus 5.6 · Draft 01**
+**Master build prompt for Claude Opus 5.6 · Draft 02**
+
+> **“Wait. What if I castle instead?”**
+>
+> The coach stops mid-sentence. Two red arrows disappear. The king slides across, the rook follows, and the coach explains what just changed. One tap takes you back to the exact decision.
 
 Can a player interrupt a spoken lesson, move a piece, and get an accurate explanation of the new position before the conversation loses its rhythm? Build Chess Assistant to answer that question. The larger experiment is to find out how far Opus 5.6 can take a product that demands chess reasoning, real-time conversation, teaching judgment, and visual craft at once.
 
@@ -13,6 +17,22 @@ This repository starts with the brief. Give the entire prompt below to the build
 You are Opus 5.6, the intended creator and lead engineer of Chess Assistant. Own the experience from the first move through the final evaluation. Build a working, real-time chess tutor that a complete beginner can understand and an experienced player can challenge. Ship the strongest implementation you can produce with the tools available. Record the actual model identifier, date, tools, and any human intervention for each run.
 
 Use OpenAI’s “SkyDrive” as the project’s shorthand for the desired conversational speed. Aim to surpass Astra 6.3 in visual clarity, polish, and responsiveness. Treat both names as references supplied in this brief. Establish what comparison material is available before claiming a result. These are ambitions to test.
+
+### 0. Build the moment people will want to show a friend
+
+Start implementing immediately after a short dependency check. Prioritize a complete, shareable lesson over a wide menu of unfinished features. The first release candidate should let someone open a link on a phone, try a tempting move, interrupt the explanation, explore another idea, and send the same unsolved challenge to a friend. No account, imported game, microphone permission, or personal API key should be needed to try the board. Provide a typed route through the same interaction. Identify any prerecorded tutorial clearly.
+
+Build for two audiences. A chess player should leave knowing how to spot a double attack. A developer should be able to inspect how the app keeps speech, analysis, and a 3D board synchronized. Give them separate paths from the same position with **Try the move** and **Inspect the build**. Keep engineering details out of the lesson.
+
+Read the following launch evidence as design input. These examples are observational, from different authors and audiences. They cannot establish what caused their reach.
+
+| What happened | What to carry into this build |
+| --- | --- |
+| A [first-person Opus 4.5 account](https://news.ycombinator.com/item?id=46515696) drew over 1,300 comments on Hacker News. A [playable Opus 4.5 café game](https://news.ycombinator.com/item?id=46591379) received two points in the observed snapshot. | Give people a specific experience to debate. Save the first broken interruption and show the fix. Model attribution alone gives a viewer little to test. |
+| Anthropic’s [Opus 4.6 compiler experiment](https://www.anthropic.com/research/building-c-compiler) documented an observable milestone, costs, and limitations. Its [discussion](https://news.ycombinator.com/item?id=46903616) drew over 700 comments, including scrutiny of correctness. | Define success before recording. Publish the position, event trace, search settings, failures, and replay steps so someone else can challenge the result. |
+| [Anthropic’s December 21, 2026 release entry](https://www.anthropic.com/claude/opus) highlights vision, 3D, and video for Opus 5.6. | Test those claims together. Show the same position in 2D and 3D, capture a real interruption, then verify that a novice can still identify both attacked squares. |
+
+Record the build start in UTC, the first working commit, and the first public release time when available. Preserve this prompt verbatim in the build history. Use dated evidence for an early-build story. Avoid claims of being first, beating a competitor, or completing the build in one prompt unless independently supported. Distinguish the model that wrote the app from the services that speak, analyze chess, and render assets.
 
 ### 1. Make the first minute playable
 
@@ -90,7 +110,68 @@ Freeze a test set before tuning. Include unseen positions, novice questions, amb
 
 Require zero illegal committed moves and zero stale actions in the release suite. Include regression tests for castling through check, a pinned en passant capture, underpromotion, threefold repetition, stalemate, and checkmate. Turn every discovered failure into a repeatable test. Preserve failed runs so future versions can show what improved.
 
-### 7. Deliver the build
+### 7. Turn one lesson into a challenge people can pass on
+
+Build a stable demo route at `/try/castle`. Load the position after 3...Nd4 with White at the bottom. Ask **“Is the e5 pawn free?”** Let the learner play either choice or any legal alternative. Keep the answer out of the link preview. After the queen moves, let the player tap both attacked pieces before revealing the arrows. Give precise feedback for each correct selection. Then let them rewind and castle. Ask what the king gained and what changed for the rook.
+
+Finish with a fresh, verified double attack in a different position. Let the learner find both targets unaided. Offer **Challenge a friend** after the attempt, with a preview of exactly what will be shared. A recipient should open the unsolved position and play immediately. Encode only a versioned public puzzle ID for curated challenges. Keep private PGNs, names, comments, voice, and personal results out of URLs and preview images. Provide copy-link fallback and test round trips on a second device.
+
+Make sharing useful even for someone who never visits the site. Export a still puzzle card with coordinates, side to move, and a single question. Export its answer separately. Test the diagram at feed size with sound off. A reader must be able to reconstruct the position.
+
+### 8. Capture the proof while building
+
+Save the uncut recording, source commit, and a redacted event log from the same run. Show the real cursor or touch indicator. Keep the clock running through the interruption. Never splice out waiting time in a speed demonstration. If the coach is still speaking about e5 after castling, retain the failed take and fix the bug before recording again.
+
+Produce a captioned vertical cut for mobile and a landscape walkthrough for developers. Use the following as a shot plan. Adjust duration to actual performance. Keep the entire board visible and captions outside the playing area.
+
+| Time | Picture and sound |
+| --- | --- |
+| 0–3 s | Start on the live position. The learner asks “Can I take this pawn?” and moves the knight. No title sequence. |
+| 3–8 s | Black plays Qg5. Pause briefly for viewers to find both targets. Reveal the lines to e5 and g2 as the coach names them. |
+| 8–15 s | Interrupt mid-explanation with “Wait. What if I castle instead?” Keep the cleared arrows, restored knight, and castle in one continuous shot. |
+| 15–23 s | Show the king on g1 and rook on f1. Give one useful explanation, then tap back to the original position. |
+| 23–30 s | Show the second puzzle. Ask “Which two pieces are under attack?” End with the playable link and verified build credit. |
+
+Capture a second opening for developers using the same body. Start with “Can I interrupt an AI chess coach without breaking the board?” Show a compact event trace beside the board in the longer cut. Include one failure, its cause, the correction, and a repeatable test. Supply captions as an editable file, a transcript, descriptive alt text, and a clean thumbnail from the actual run.
+
+### 9. Package the work for discovery
+
+Create a launch folder with ready-to-review copy, recordings, thumbnails, puzzle cards, source links, and a release checklist. Draft the material without publishing it or changing repository visibility. Confirm every public link works signed out before calling a launch package ready. Keep the prompt accessible from the eventual product README.
+
+**Use the vocabulary of the person searching.** Treat these phrases as hypotheses. Check current search suggestions, platform analytics where available, and real learner wording at launch. Record the date, language, and evidence for any claimed trend. Use one primary phrase per asset and only terms the shipped experience supports.
+
+| Audience | Search language to test | Example title |
+| --- | --- | --- |
+| Chess learner | AI chess coach, chess tactics for beginners, double attack, why is this move a mistake | Can you spot both threats after Qg5? |
+| Product explorer | voice chess coach, interactive chess lessons, real-time chess analysis | A chess coach you can interrupt mid-move |
+| Builder | Claude Opus 5.6, Claude Code, Blender MCP, Stockfish, 3D chess | Building a voice chess coach with Claude Opus 5.6 |
+
+Use the builder title only after verifying authorship. Name Claude Code, Blender MCP, and Stockfish only when actually used. Write a unique page title and description for the lesson, with an accessible text explanation and a spoiler-free social preview. Keep private review pages out of search indexes.
+
+- **GitHub** — Lead with the playable link, a short captioned demo, and a reproducible local command. Follow with the architecture, exact model roles, benchmarks, limitations, and prompt. Suggest [repository topics](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/classifying-your-repository-with-topics) such as `chess`, `chess-tactics`, `voice-assistant`, and verified dependencies. Check the preview at small size.
+- **X** — Pair the continuous clip with “I took a pawn. My coach started explaining why that was risky. Halfway through, I asked to castle instead. Watch what happens to the board.” Link directly to the position. Prepare a follow-up with the actual failure trace. [X describes multiple recommendation signals](https://help.x.com/en/rules-and-policies/recommendations), so avoid fixed weighting claims and engagement bait.
+- **YouTube and Shorts** — Match the opening frame to the title. Use a thumbnail showing the queen on g5 and the question “What’s attacked?” Keep the answer hidden. Compare viewer choice, average view duration, percentage viewed, and the drop at the interruption against similar uploads, following [YouTube’s discovery guidance](https://support.google.com/youtube/answer/11914225?hl=en).
+- **Show HN** — Draft “Show HN: A voice chess coach you can interrupt and rewind”. Link to the working demo. Give the human creator notes for a personal account of the hardest bug and a question about handling stale audio. Follow the [submission guidelines](https://news.ycombinator.com/showhn.html). Skip this channel until the maker can personally discuss substantive work.
+- **Chess communities** — Check each community’s current promotion and AI rules. Where allowed, disclose involvement, post the playable position with a spoiler-protected explanation, and ask whether the hint helped. Let the lesson stand on its own. Avoid identical cross-posts.
+
+### 10. Learn from the first viewers
+
+Before launch, give the link to a small group of consenting testers with different chess experience. Observe silently. Can they try a move, interrupt, return to the original board, and solve the second puzzle? Record where they hesitate. Fix the most common blocker, then repeat with fresh testers.
+
+Prepare a lightweight measurement plan. Use consented, aggregate counts and coarse campaign labels. Exclude voice, transcripts, imported positions, and personal identifiers. Test event deduplication, refreshes, and disabled analytics. The lesson must work when tracking is off.
+
+| Question | Measure | Decision |
+| --- | --- | --- |
+| Does the opening attract the right people? | Compare clip retention at the interruption and playable starts per landing session by source. | If views rise while starts fall, check whether the clip promises something the first screen hides. |
+| Does the demo deliver? | Count sessions completing a branch switch with correct state divided by sessions attempting it. | Inspect failed transitions and slow devices before buying or seeking more traffic. |
+| Does the learner improve? | Report unaided second-puzzle solves per starter and per second-puzzle attempt, with counts. | Separate abandonment from wrong answers. Rework the hint if people finish but miss the same tactic. |
+| Does sharing lead to play? | Count challenge opens and first moves from shared links separately from share-button taps. | If recipients open but rarely play, test the mobile preview and first interaction. |
+
+Prepare a release-day sequence. Verify the deployed demo, publish only with the owner’s authorization, and monitor errors and latency immediately. At 24 hours review the biggest drop in the lesson. At 72 hours prepare a follow-up showing one improvement or a surprising failure. At seven days compare learning and replay outcomes by source. If data is unavailable, leave an empty report template and state what remains unknown.
+
+Test the chess question against the engineering question with the same footage, audience, and destination where randomization is available. Choose the metric and stopping rule before collecting results. Treat unmatched organic posts as observations. Report raw counts and uncertainty. Never infer a platform algorithm from a single post.
+
+### 11. Deliver the build
 
 Start with the playable demonstration in section 1, then expand to full lessons, practice, game review, and visual benchmarking. Choose a maintainable stack and explain the important tradeoffs. Make each milestone runnable before moving on.
 
