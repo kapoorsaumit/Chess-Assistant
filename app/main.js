@@ -111,7 +111,7 @@ const out = {
     $('togame').hidden = !s.preview;
     const c = s.tree.chess(), n = s.tree.get();
     $('status').textContent = `${s.preview ? 'Trying a line. ' : ''}${n.san ? `${colorName(n.color)} played ${n.san}. ` : ''}${ending(c) || `${colorName(c.turn())} to move`}`;
-    renderReview();
+    renderReview(); book(s);
   },
   say(segs, id) {
     $('log').querySelectorAll('.coach').forEach((e) => { e.classList.add('old'); e.querySelectorAll('.wait').forEach((x) => x.classList.remove('wait')); });
@@ -131,7 +131,69 @@ function addLine(el) { const l = $('log'); l.append(el); while (l.children.lengt
 export function notice(text) { addLine(h('p', { className: 'coach old', textContent: text })); }
 
 const provider = { ready: false, async ask(body, signal) { const r = await fetch('/api/coach', { method: 'POST', signal, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); if (!r.ok) throw new Error((await r.json()).error); return r.json(); } };
-fetch('/api/status').then((r) => r.json()).then((s) => { provider.ready = s.coach; provider.where = s.where; }).catch(() => {});
+const api = async (url, body) => { const r = await fetch(url, body ? { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) } : {}); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || `error ${r.status}`); return j; };
+let status = {};
+const refresh = () => api('/api/status').then((s) => { status = s; provider.ready = s.coach; provider.where = s.where; $('model').textContent = s.coach ? `Coach: ${s.where}` : 'Coach: board only'; }).catch(() => { $('model').hidden = true; });
+refresh(); $('model').onclick = () => modelSheet();
+
+// ---------- master games (Lichess opening explorer) ----------
+let bookFor = '', bookTimer = 0;
+function book(s) {
+  const el = $('book'), fen = s.tree.get().fen, show = ['free', 'review'].includes(session.mode) && !globalThis.__screen?.active && settings.book !== false;
+  if (!show) { el.hidden = true; bookFor = ''; return; }
+  if (fen === bookFor) return; bookFor = fen; clearTimeout(bookTimer);
+  bookTimer = setTimeout(async () => {
+    let d; try { d = await api(`/api/explorer?fen=${encodeURIComponent(fen)}`); } catch { el.hidden = true; return; }
+    if (bookFor !== fen) return;
+    const total = (m) => m.white + m.draws + m.black, pct = (n, t) => `${Math.round(100 * n / t)}%`, all = total(d);
+    if (!all) { el.replaceChildren(h('p', { textContent: `No ${d.label} games reach this position.` })); el.hidden = false; return; }
+    el.replaceChildren(h('p', { textContent: `${all.toLocaleString()} ${d.label} games${d.opening ? ` · ${d.opening.eco} ${d.opening.name}` : ''}` }),
+      h('div', { className: 'moves' }, d.moves.slice(0, 5).map((m) => { const t = total(m); return h('button', { title: `White wins ${pct(m.white, t)}, draws ${pct(m.draws, t)}, Black wins ${pct(m.black, t)}`, onclick: () => ask(`What if ${m.san}?`) }, h('b', { textContent: m.san }), ` ${pct(t, all)}`, h('span', { className: 'wdl', attrs: { style: `--w:${pct(m.white, t)};--d:${pct(m.draws, t)}` } })); })));
+    el.hidden = false;
+  }, 250);
+}
+
+// ---------- coach model ----------
+function modelSheet() {
+  const note = h('p', { className: 'err' }), ok = h('p');
+  const cur = status, saveIt = async (c) => { note.textContent = ''; ok.textContent = 'Saving and testing...'; try { await api('/api/config', c); await refresh(); const r = await api('/api/coach/test', {}); ok.textContent = `Working. ${status.where} said: "${r.say?.[0] || ''}"`; } catch (e) { ok.textContent = ''; note.textContent = `Not working yet: ${e.message}`; } };
+  const field = (label, attrs) => { const i = h('input', attrs); return [h('label', {}, label, i), i]; };
+  const [mLbl, model] = field('Model', { value: cur.model || '', placeholder: 'leave empty for the default' });
+  const [uLbl, url] = field('Server address', { value: cur.url || '', placeholder: 'https://api.openai.com/v1' });
+  const [kLbl, key] = field('API key', { type: 'password', placeholder: cur.hasKey ? 'saved; leave empty to keep it' : 'paste your key', autocomplete: 'off' });
+  const kind = h('select', {}, [['off', 'Board only (free, no model)'], ['ollama', 'Ollama on this computer (free)'], ['cli', 'Claude Code, Codex or OpenCode'], ['anthropic', 'Anthropic API key'], ['openai', 'OpenAI-compatible API key']].map(([v, t]) => h('option', { value: v, textContent: t, selected: (cur.kind || 'off') === v })));
+  const cli = h('select', {}, Object.entries(cur.clis || {}).map(([v, has]) => h('option', { value: v, textContent: `${{ claude: 'Claude Code', codex: 'Codex', opencode: 'OpenCode' }[v]}${has ? '' : ' (not found)'}`, disabled: !has, selected: cur.cli === v })));
+  const extra = h('div');
+  const draw = () => {
+    const k = kind.value, o = status.ollama || {};
+    extra.replaceChildren(...{
+      off: [h('p', { textContent: 'Board questions are still answered on this computer by Stockfish and the rules of chess.' })],
+      ollama: o.running ? [h('label', {}, 'Model', h('select', { onchange: (e) => { model.value = e.target.value; } }, [h('option', { textContent: o.models.length ? 'pick one' : 'none installed yet', value: '' }), ...o.models.map((m) => h('option', { value: m, textContent: m, selected: m === cur.model }))])), h('p', { textContent: 'Get a small free model (about 2 GB, one time):' }), h('div', { className: 'row' }, ['llama3.2:3b', 'qwen3:1.7b', 'gemma3:4b'].map((m) => h('button', { textContent: `Download ${m}`, onclick: (e) => pull(m, e.target) })))] : [h('p', { textContent: 'Ollama is not running. Install it from ollama.com (free), open it, then reopen this panel.' }), h('a', { href: 'https://ollama.com/download', target: '_blank', rel: 'noopener', textContent: 'Download Ollama' })],
+      cli: [h('label', {}, 'Program', cli), mLbl, h('p', { textContent: 'Uses your existing login and plan for that program. Answers take a few seconds. It runs read-only in an empty folder.' })],
+      anthropic: [kLbl, mLbl, h('p', { textContent: 'Paid per use by Anthropic. The key stays on this computer.' })],
+      openai: [uLbl, kLbl, mLbl, h('p', { textContent: 'Works with OpenAI, OpenRouter, Groq, LM Studio or any OpenAI-compatible server. The key stays on this computer.' })],
+    }[k]);
+  };
+  async function pull(m, btn) {
+    btn.disabled = true;
+    try {
+      const r = await fetch('/api/ollama/pull', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ model: m }) }), rd = r.body.getReader(), dec = new TextDecoder(); let buf = '';
+      if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || `error ${r.status}`);
+      for (;;) {
+        const { done, value } = await rd.read(); if (done) break;
+        buf += dec.decode(value, { stream: true }); const lines = buf.split('\n'); buf = lines.pop();
+        for (const l of lines) { let j; try { j = JSON.parse(l); } catch { continue; } if (j.error) throw new Error(j.error); btn.textContent = j.total ? `${m}: ${Math.round(100 * (j.completed || 0) / j.total)}%` : `${m}: ${j.status}`; }
+      }
+      model.value = m; await refresh(); btn.textContent = `${m} ready`; draw();
+    } catch (e) { btn.disabled = false; note.textContent = `Download failed: ${e.message}`; }
+  }
+  kind.onchange = draw; draw();
+  sheet('Coach model', h('p', { textContent: 'Optional. A model answers open questions in plain words; every chess fact it states is still checked against the board. Only your question, the position and the recent conversation are sent to it.' }),
+    h('label', {}, 'Answer with', kind), extra, note, ok,
+    h('div', { className: 'row' }, h('button', { className: 'main', textContent: 'Save and test', onclick: () => saveIt({ kind: kind.value, model: model.value.trim() || undefined, url: url.value.trim() || undefined, key: key.value.trim() || undefined, cli: cli.value || undefined }) }), h('button', { textContent: 'Close', onclick: closeSheet })),
+    h('h3', { textContent: 'Master games' }), h('label', { className: 'tick' }, h('input', { type: 'checkbox', checked: settings.book !== false, onchange: (e) => { settings.book = e.target.checked; saveSettings(); bookFor = ''; book(state); } }), 'Show what masters played, on the free board and in review'),
+    h('p', { textContent: 'From the free Lichess opening explorer. Never shown in lessons, puzzles or while following a shared screen.' }));
+}
 
 let engine = null;
 function startEngine() { try { const port = workerPort('/engine/stockfish.js'); engine = new Engine(port); port.onerror = () => engine.fail('worker error'); session.engine = engine; } catch { session.engine = null; } }
@@ -214,7 +276,8 @@ const pages = {
     sheet('Practice', saved ? h('div', { className: 'row' }, h('button', { className: 'main', textContent: 'Continue saved game', onclick: () => { try { const t = Tree.fromJSON(saved.tree); closeSheet(); clearLog(); go('/practice'); orient(saved.side === 'w'); saved.mode === 'free' ? session.startFree(t) : session.startGame({ tree: t, side: saved.side }); } catch { store.set('session', null); err.textContent = 'The saved game could not be read.'; } } })) : null,
       pickOne('You play', side, { w: 'White', b: 'Black', r: 'Random' }, (v) => { side = v; }), h('label', {}, 'Bot strength: ', lbl, ' of 20', range), pickOne('Coaching', settings.coaching, { off: 'Off', normal: 'Hints as questions', full: 'Point out dangers' }, (v) => { settings.coaching = v; }), pickOne('Your level', settings.level, { 1: 'Beginner', 2: 'Improving', 3: 'Advanced' }, (v) => { settings.level = +v; }), h('label', {}, 'Position', fen), err,
       h('div', { className: 'row' }, h('button', { className: 'main', textContent: 'Play the bot', onclick: () => start('bot') }), h('button', { textContent: 'Free board', onclick: () => start('free') }), h('button', { textContent: 'Copy current FEN', onclick: (e) => { navigator.clipboard?.writeText(session.tree.get().fen).then(() => { e.target.textContent = 'Copied'; }, () => { fen.value = session.tree.get().fen; fen.select(); }); } })),
-      h('p', { textContent: provider.ready ? `Open questions are answered by ${provider.where}. Your question and the position are sent there.` : 'Coaching runs on this computer. It answers questions about the board, not open conversation. docs/START.md explains how to add a language model.' }));
+      h('p', { textContent: provider.ready ? `Open questions are answered by ${provider.where}. Your question and the position are sent there.` : 'Coaching runs on this computer. It answers questions about the board, not open conversation. docs/START.md explains how to add a language model.' }),
+      h('button', { textContent: 'Choose a coach model', onclick: modelSheet }));
   },
   review() {
     const box = h('textarea', { placeholder: '1. e4 e5 2. Nf3 Nc6 ...', id: 'pgn' }), err = h('p', { className: 'err' });

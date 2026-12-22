@@ -39,3 +39,4 @@ rect.m-threat { fill:#ff3d1a40; stroke:#d32a08; stroke-width:.08; } rect.m-safe 
 @media (prefers-contrast:more) { :root { --soft:#efe2cf; --line:#a88b6c; --ground:#000; --panel:#0d0906; } .b2-squares .light { background:#fff1d8; } .b2-squares .dark { background:#6b3f26; } }
 @media (prefers-reduced-motion:reduce) { * { transition:none !important; } }
 body.floating { display:block; height:100vh; } body.floating #panel { height:100vh; border:0; border-radius:0; }
+#book { padding-top:8px; font-size:14px; color:var(--soft); } #book p { margin:0 0 4px; } #book .moves { line-height:1.6; } #book .moves button { border-color:var(--line); margin:0 4px 4px 0; } #book .wdl { display:block; height:3px; margin-top:2px; background:linear-gradient(90deg,#eee 0 var(--w),#888 var(--w) calc(var(--w) + var(--d)),#222 0); border-radius:2px; }

@@ -27,6 +27,7 @@
       <span id="status" role="status"></span>
       <button id="flip">Flip</button><button id="view" aria-pressed="true">3D</button>
     </div>
+    <div id="book" hidden aria-label="Moves played by masters" aria-live="off"></div>
   </section>
   <aside id="panel" aria-label="Coach">
     <div id="sheet" hidden></div>
@@ -38,7 +39,7 @@
       <input id="text" autocomplete="off" maxlength="400" placeholder="Ask: what if I castle?" aria-label="Ask the coach">
       <button id="send">Ask</button><button type="button" id="stop" hidden>Stop</button>
     </form>
-    <div class="foot"><span id="state">Ready</span><button id="sound" aria-pressed="true">Sound on</button><button id="pop" hidden>Float</button><button id="inspect" aria-expanded="false">Inspect the build</button></div>
+    <div class="foot"><span id="state">Ready</span><button id="sound" aria-pressed="true">Sound on</button><button id="model">Coach</button><button id="pop" hidden>Float</button><button id="inspect" aria-expanded="false">Inspect the build</button></div>
     <pre id="trace" hidden aria-label="Event trace"></pre>
   </aside>
 </main>
