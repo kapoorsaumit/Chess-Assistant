@@ -3,7 +3,8 @@ import { chromium } from 'playwright-core';
 import { spawn, execSync } from 'node:child_process';
 import { existsSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 const dir = process.argv[2]; mkdirSync(dir, { recursive: true });
-const server = spawn(process.execPath, ['server.mjs'], { env: { ...process.env, PORT: 5196, COACH_PROVIDER: '' }, stdio: ['ignore', 'pipe', 'inherit'] }); await new Promise((r) => server.stdout.once('data', r));
+const server = spawn(process.execPath, ['server.mjs'], { env: { ...process.env, PORT: 5196, COACH_PROVIDER: '' }, stdio: ['ignore', 'pipe', 'inherit'] }); process.on('exit', () => server.kill());
+await new Promise((r) => server.stdout.once('data', r));
 const exe = process.env.CHROME || ['/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', '/usr/bin/google-chrome'].find(existsSync);
 const b = await chromium.launch({ executablePath: exe, args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 for (const [name, size] of [['landscape', { width: 1280, height: 720 }], ['vertical', { width: 540, height: 960 }]]) {

@@ -7,6 +7,7 @@ import { Chess } from 'chess.js';
 
 const PORT = 5199, URL_ = `http://127.0.0.1:${PORT}`, shots = process.env.SHOTS; if (shots) mkdirSync(shots, { recursive: true });
 const server = spawn(process.execPath, ['server.mjs'], { env: { ...process.env, PORT, COACH_PROVIDER: '', ANTHROPIC_API_KEY: '' }, stdio: ['ignore', 'pipe', 'inherit'] });
+process.on('exit', () => server.kill());
 await new Promise((ok) => server.stdout.once('data', ok));
 const exe = process.env.CHROME || ['/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', '/usr/bin/google-chrome', 'C:/Program Files/Google/Chrome/Application/chrome.exe', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find(existsSync);
 const browser = await chromium.launch({ executablePath: exe, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });

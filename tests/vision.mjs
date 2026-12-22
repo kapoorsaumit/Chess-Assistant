@@ -6,7 +6,8 @@ import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { Chess } from 'chess.js';
 const PORT = 5198, U = `http://127.0.0.1:${PORT}`, dir = process.env.STYLES;
 if (!dir) { console.log('Set STYLES to a folder holding piece sets, for example cburnett/wK.svg'); process.exit(0); }
-const server = spawn(process.execPath, ['server.mjs'], { env: { ...process.env, PORT, COACH_PROVIDER: '' }, stdio: ['ignore', 'pipe', 'inherit'] }); await new Promise((r) => server.stdout.once('data', r));
+const server = spawn(process.execPath, ['server.mjs'], { env: { ...process.env, PORT, COACH_PROVIDER: '' }, stdio: ['ignore', 'pipe', 'inherit'] }); process.on('exit', () => server.kill());
+await new Promise((r) => server.stdout.once('data', r));
 const exe = process.env.CHROME || ['/opt/pw-browsers/chromium-1243/chrome-linux64/chrome', '/usr/bin/google-chrome', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find(existsSync);
 const b = await chromium.launch({ executablePath: exe });
 const FENS = ['rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR', 'r1bqk1nr/pppp1ppp/2n5/2b1p3/2B1P3/5N2/PPPP1PPP/RNBQK2R', 'r4rk1/1pp1qppp/p1np1n2/2b1p1B1/2B1P1b1/P1NP1N2/1PP1QPPP/R4RK1', '8/5pk1/4p1p1/3pP2p/1r1P1P1P/5KP1/8/2R5', '2kr3r/ppp2ppp/2n1bq2/3p4/3P4/2PB1N2/P1P2PPP/R2QR1K1', '8/8/4k3/8/2B5/4K3/3N4/8', 'q5k1/3b1p1p/6p1/2nPp3/1pP1P3/1P1BN2P/3Q1PP1/6K1'];
