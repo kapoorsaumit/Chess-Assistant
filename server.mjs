@@ -60,7 +60,7 @@ http.createServer(async (req, res) => {
       if (cfg.kind === 'off') return json(res, 503, { error: 'no model chosen' });
       if (active >= 4) return json(res, 429, { error: 'busy' });
       const b = url.pathname === '/api/coach' ? await body(req, 20000) : SAMPLE;
-      const ac = new AbortController(), timer = setTimeout(() => ac.abort(), cfg.kind === 'cli' ? 90000 : 20000); res.on('close', () => ac.abort()); active++;
+      const ac = new AbortController(), timer = setTimeout(() => ac.abort(), { cli: 90000, ollama: 60000 }[cfg.kind] || 20000); res.on('close', () => ac.abort()); active++;
       try { return json(res, 200, M.parseReply(await M.ask(cfg, b, ac.signal))); } catch (e) { console.error('coach:', e.message); if (!res.destroyed) json(res, 502, { error: url.pathname.endsWith('test') ? e.message : 'The coaching model did not answer.' }); return; } finally { clearTimeout(timer); active--; }
     }
     if (url.pathname === '/api/explorer') {

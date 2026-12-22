@@ -60,10 +60,15 @@ export async function ask(c, body, signal) {
     if (!r.ok) throw new Error(`Anthropic returned ${r.status}`);
     return (await r.json()).content.filter((x) => x.type === 'text').map((x) => x.text).join('');
   }
-  if (c.kind === 'openai' || c.kind === 'ollama') {
-    const base = c.kind === 'ollama' ? `${OLLAMA}/v1` : c.url || 'https://api.openai.com/v1';
-    const r = await fetch(`${base}/chat/completions`, { method: 'POST', signal, headers: { 'content-type': 'application/json', ...(c.key && c.kind === 'openai' ? { authorization: `Bearer ${c.key}` } : {}) }, body: JSON.stringify({ model: c.model || (c.kind === 'ollama' ? 'llama3.2:3b' : 'gpt-4o-mini'), temperature: .3, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: user }] }) });
-    if (!r.ok) throw new Error(`${c.kind === 'ollama' ? 'Ollama' : 'the model server'} returned ${r.status}`);
+  if (c.kind === 'ollama') {
+    // native API: lets us switch off "thinking", which makes models like qwen3 far slower here
+    const r = await fetch(`${OLLAMA}/api/chat`, { method: 'POST', signal, body: JSON.stringify({ model: c.model || 'llama3.2:3b', stream: false, think: false, format: 'json', keep_alive: '30m', options: { temperature: .3 }, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: user }] }) });
+    if (!r.ok) throw new Error(`Ollama returned ${r.status}: ${(await r.text()).slice(0, 120)}`);
+    return (await r.json()).message.content;
+  }
+  if (c.kind === 'openai') {
+    const r = await fetch(`${c.url || 'https://api.openai.com/v1'}/chat/completions`, { method: 'POST', signal, headers: { 'content-type': 'application/json', ...(c.key ? { authorization: `Bearer ${c.key}` } : {}) }, body: JSON.stringify({ model: c.model || 'gpt-4o-mini', temperature: .3, response_format: { type: 'json_object' }, messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: user }] }) });
+    if (!r.ok) throw new Error(`the model server returned ${r.status}`);
     return (await r.json()).choices[0].message.content;
   }
   if (c.kind === 'cli') return runCli(c, `${SYSTEM}\n\nRequest:\n${user}`, signal);

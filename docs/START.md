@@ -35,7 +35,20 @@ If Chrome is not found, set `CHROME` to the full path of `chrome.exe`, for examp
 
 A language model lets the coach answer open questions in plain words. Every fact it states is still checked against the board, and wrong claims are replaced.
 
-Copy `.env.example` to `.env` and fill in **one** of the options it describes, then restart `npm start`. The first line the server prints names the coach in use. Your question and the position are sent to the model you choose, and nothing else is.
+Click **Coach** at the bottom of the panel (or **Choose a coach model** in Practice), pick one option, then **Save and test**:
+
+| Option | Cost | Typical answer time measured on a laptop |
+| --- | --- | --- |
+| Ollama on this computer | Free. The panel can download a small model (about 2 GB) for you | about 1 s once loaded (qwen3:8b) |
+| Claude Code, Codex or OpenCode | Uses your existing login and plan | Claude Code 5 s, Codex 15 s, OpenCode about 60 s |
+| Anthropic API key | Paid per use | about 1–2 s |
+| OpenAI-compatible key (OpenAI, OpenRouter, Groq, LM Studio) | Depends on the service | depends on the service |
+
+The choice is saved in `.coach.json` next to the app. That file is never committed, and keys stay in it and in the server process. You can also set the same options in `.env` (see `.env.example`). Only your question, the position and the recent conversation are sent to the model you choose. The CLIs run read-only in an empty temporary folder.
+
+## Master games
+
+On the free board and in review, the panel under the board shows the moves masters played from the current position, with how often each was played and a white/draw/black bar. Click a move to try it as a side line. The data comes from the free Lichess opening explorer. It is never shown in lessons, puzzles or while following a shared screen, and you can turn it off in the Coach panel. For positions masters never reached, add a personal Lichess token as `LICHESS_TOKEN` in `.env` to include Lichess rapid and classical games.
 
 ## Reading a board from your screen
 
