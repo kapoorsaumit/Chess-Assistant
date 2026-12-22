@@ -85,7 +85,7 @@ Board questions need no language model. You can add one for open questions: **Ol
 ## What is not proven yet
 
 - A piece style it has **seen** is read exactly in 11 of 12 test sets. A **new** style is read at about 94–96% of squares, so it asks you to check.
-- It has not been tested on real Chess.com and Lichess pages, or with a real microphone.
+- Real pages, tested automatically: Lichess boards are mostly read exactly, and a real Lichess board was followed for 24 of 24 moves. Chess.com's default pieces are often misread. A real microphone is not tested yet. See [the real-site results](docs/BENCHMARKS.md#real-sites-node-testsrealsitesmjs-and-node-testsfollow-realmjs).
 
 The numbers and how to repeat them are in [Benchmarks](docs/BENCHMARKS.md). Everything else we know is missing is in [Limitations](docs/LIMITATIONS.md).
 

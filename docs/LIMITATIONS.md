@@ -5,7 +5,10 @@ Written 22 December 2026. Each item says how it was checked.
 ## Screen reading
 - **Unseen piece styles are not reliable.** Across 12 Lichess piece sets drawn by the test, 94–96% of squares were read right, but only about a third of boards were read exactly (see `BENCHMARKS.md`). The `pirouetti` set stays near 87%, even after it has been learned. Always check the board before asking questions about it.
 - Fewer wrong squares are flagged for checking than before the grouping change, because a whole group shares one confidence value.
-- Real Chess.com and Lichess pages have **not** been tested yet. The boards were drawn by the test itself. Use `docs/MANUAL-TESTS.md`.
+- On real pages (automated, 22 Dec 2026), Lichess at normal zoom is mostly exact. **Chess.com's default Neo set is misread** (bishop, knight and rook labels swapped, mostly not flagged).
+- **A board that runs off the edge of the window is misread instead of reported.** This happens often at 125% browser zoom.
+- Small boards (80% zoom) are less accurate.
+- PDFs and videos are untested. See `BENCHMARKS.md`.
 - 3D boards, boards with arrows drawn over them, and heavily animated themes are not supported.
 
 ## Voice

@@ -17,6 +17,48 @@ Headless Chrome. "n" is the number of runs.
 
 **The laptop figures are not a fair reading of the laptop.** The machine was 30–55% busy during the run: the OpenCode server had left over a hundred MCP helper processes running while the CLI coach options were being tested. Headless Chrome also renders 3D in software and never uses the RTX 5050. Re-run on an idle machine before drawing conclusions. In a normal Chrome window the app measures the GPU itself and chooses 2D when 3D would be slow.
 
+### Laptop, second run, 22 December 2026 (later the same day)
+
+Same laptop (i7-13645HX, 16 GB, RTX 5050, Chrome 159, on mains power). The CPU was **20–39% busy** before and after the runs: Chrome, Epic Games Launcher, UltraViewer, OneDrive and Ollama were open, and the owner could not be asked to close them at the time. So this is still not an idle machine. The leftover MCP processes from the first run were gone.
+
+The first run forced software rendering for the whole browser, so even the 2D board was drawn on the CPU. `GPU=1` now uses the real graphics card; the renderer actually used is printed at the start of each run.
+
+| What (median, p95) | Software rendering | Graphics card: `GPU=1`, RTX 5050 via Direct3D 11 | Target (NEXT-PROMPT phase 6) |
+| --- | ---: | ---: | --- |
+| Open page to playable 2D board, n=30 | 361, 452 ms | **182, 214 ms** | under 1 s: met |
+| Move to updated board, 2D, n=40 | 250, 511 ms | **47, 66 ms** | at most 100 ms p95: met |
+| Move to updated board, 3D, n=40 | 1288, 1651 ms | **53, 75 ms** | |
+| 3D frame time while a piece moves | 854, 1014 ms (n=30) | **7.9, 9.3 ms** (n=200), about 126 fps | 60 fps: met |
+| "What if I castle?" to text answer, n=40 | 74, 113 ms | 20, 56 ms | |
+| "Can I take on e5?" to engine-checked answer, n=40 | 38, 1567 ms | 27, 368 ms | |
+| Interruption to cancelled speech and cleared marks, n=30 | 72, 151 ms | 18, 21 ms | |
+
+The engine-checked answer has a long tail (p95 368 ms) because some runs wait for a Stockfish search. Speech itself was silent in these runs: real audio is unmeasured (`MANUAL-TESTS.md`).
+
+## Real sites: `node tests/realsites.mjs` and `node tests/follow-real.mjs`
+
+Run on 22 December 2026 against public pages in headless Chrome 159, with no login. The truth for each board comes from the page's own HTML, not from the reader. Screenshots stay in the temp folder and are not committed. Default piece sets: Lichess cburnett, Chess.com Neo.
+
+| Site | Page | Window | Squares right | Wrong squares flagged | Side right |
+| --- | --- | --- | ---: | ---: | --- |
+| Lichess | analysis | 1280×860 | 64/64 | – | yes |
+| Lichess | analysis | 900×700 | 60/64 | 2/4 (K↔Q, b→k) | yes |
+| Lichess | analysis, black at the bottom | both | 64/64 | – | yes |
+| Lichess | puzzle (random) | 1280×860 | 62/64 | 2/2 | yes |
+| Lichess | puzzle (random) | 900×700 | 63/64 | 0/1 | yes |
+| Lichess | study (most popular) | both | 64/64 | – | yes |
+| Chess.com | analysis | both | 54/64 | 2/10 | yes |
+| Chess.com | analysis, black at the bottom | 1280×860 / 900×700 | 54/64 / 60/64 | 2/10 / 4/4 | yes |
+| Chess.com | daily puzzle | 1280×860 | 62/64 | 2/2 | yes |
+| Chess.com | daily puzzle | 900×700 | board not found | – | – |
+
+- 6 of 14 boards were exact. Every board was found except one, where the board runs off the bottom of a 900×700 window.
+- **Chess.com's Neo set is misread in a fixed pattern**: bishop→knight, knight→rook, rook→bishop. The groups are right but the labels are swapped, and most of these errors are not flagged.
+- Each read took 420–640 ms per full frame.
+- Not yet tested: a chess-book PDF, a paused YouTube video, and board themes other than the defaults.
+
+**Following a real board** (`tests/follow-real.mjs`): a Lichess analysis board was stepped through 24 plies, including en passant, promotion to a queen, castling on both sides, a page scroll, two window resizes and a board flip. All **24 of 24** moves were followed, with **0 wrong commits**. From the first changed frame to the committed move: median 322 ms, p95 346 ms (n=24). That misses the phase 2 target of 250 ms at p95.
+
 ## Screen reading: `STYLES=<folder> node tests/vision.mjs`
 
 The boards are drawn by the test using Lichess piece sets (`cburnett/wK.svg` and so on), with 4 board colours, 4 square sizes, both orientations and a highlighted square. That is 14 boards per set, plus 12 more per set after a starting position has taught the style. The piece images are downloaded to a temporary folder and are not part of this repository.
