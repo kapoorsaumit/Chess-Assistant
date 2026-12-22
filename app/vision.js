@@ -97,6 +97,32 @@ function alike(a, b) {
   return best - Math.abs(a.aspect - b.aspect) * .35 - Math.abs(a.height - b.height) * (b.scaled ? .35 : 0);
 }
 
+// How many of each piece one side normally has. Promotions can break this, so it is a cost, not a rule.
+const CAP = { k: 1, q: 1, r: 2, b: 2, n: 2, p: 8 };
+
+/** Unseen style: identical pieces look identical, so group them, let each group vote as one,
+ *  and charge for impossible counts (ten rooks are really pawns). Biggest groups choose first. */
+function vote(got, cells) {
+  const groups = [];
+  for (const p of got.flat().filter(Boolean)) {
+    const x = cells[p.r][p.c], g = groups.find((g) => alike(x, g.rep) > VOTE.join);
+    if (g) g.m.push(p); else groups.push({ rep: x, m: [p] });
+  }
+  const used = { true: {}, false: {} };
+  for (const g of groups.sort((a, b) => b.m.length - a.m.length)) {
+    const n = { true: g.m.filter((p) => p.w).length, false: g.m.filter((p) => !p.w).length }, sc = {};
+    for (const t of Object.keys(CAP)) {
+      const over = [true, false].reduce((s, w) => s + Math.max(0, (used[w][t] || 0) + n[w] - CAP[t]), 0);
+      sc[t] = g.m.reduce((s, p) => s + (p.sc[t] ?? -1), 0) / g.m.length - over * VOTE.cap;
+    }
+    if (g.m.some((p) => p.r === 0 || p.r === 7)) sc.p = -9;
+    const o = Object.entries(sc).sort((a, b) => b[1] - a[1]);
+    for (const w of [true, false]) used[w][o[0][0]] = (used[w][o[0][0]] || 0) + n[w];
+    for (const p of g.m) { p.t = o[0][0]; p.sc = { ...p.sc, ...sc }; p.sure = o[0][1] - o[1][1]; p.score = o[0][1]; }
+  }
+}
+export const VOTE = { join: .86, cap: .15 };
+
 const START = ['rnbqkbnr', 'pppppppp', '', '', '', '', 'PPPPPPPP', 'RNBQKBNR'];
 
 export class Reader {
@@ -143,6 +169,7 @@ export class Reader {
       const o = Object.entries(sc).sort((a, b) => b[1] - a[1]);
       return { r, c, w: known ? x.light > known[o[0][0]] : white(x), sc, t: o[0][0], sure: o[0][1] - (o[1]?.[1] ?? 0), score: o[0][1] };
     }));
+    if (!this.learned) vote(got, cells);
     // exactly one king each
     for (const w of [true, false]) {
       const mine = got.flat().filter((p) => p && p.w === w), kings = mine.filter((p) => p.t === 'k').sort((a, b) => b.sc.k - a.sc.k);

@@ -1,6 +1,6 @@
 // Bring in a board from a picture or a shared window. Pixels stay in memory on this device.
 import { Chess } from 'chess.js';
-import { Reader, builtinShapes, explainChange, findBoard, placement } from '../vision.js';
+import { Reader, VOTE, builtinShapes, explainChange, findBoard, placement } from '../vision.js';
 import { Tree } from '../core/tree.js';
 
 export function screenMode({ h, sheet, closeSheet, session, orient, notice, video, clearLog, go }) {
@@ -75,6 +75,6 @@ export function screenMode({ h, sheet, closeSheet, session, orient, notice, vide
   }
   function stop() { clearInterval(timer); stream?.getTracks().forEach((t) => t.stop()); stream = null; video.srcObject = null; box = null; cv.width = cv.height = 1; }
   function status() { sheet('Reading your screen', h('p', {}, h('span', { className: 'live', textContent: 'Sharing' })), h('p', { textContent: 'I follow legal moves and pause when something does not fit.' }), h('div', { className: 'row' }, h('button', { className: 'main', textContent: 'Stop sharing', onclick: () => { stop(); closeSheet(); notice('Screen sharing stopped.'); } }), h('button', { textContent: 'Read the board again', onclick: () => { const i = frame(); paused = true; if (i) readImage(i); } }))); }
-  globalThis.__screen = api;
+  api.VOTE = VOTE; globalThis.__screen = api;
   return api;
 }
