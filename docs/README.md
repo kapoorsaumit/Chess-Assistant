@@ -1,4 +1,4 @@
-> **Phase 1 archive.** This page records the original concept and artwork. The [final build prompt](../README.md) supersedes the feature schedule, cost assumptions, and technical choices below.
+> **Phase 1 archive.** This page records the original concept and artwork. The [final build prompt](SPEC.md) supersedes the feature schedule, cost assumptions, and technical choices below.
 
 <div align="center">
 
@@ -57,7 +57,7 @@ Everything runs on your own computer. Only squares that change are read again, w
 | **4** | Voice and floating window | You can interrupt it, and it stays on top of the chess site | |
 | **5** | Practice and progress | It finds your repeated mistakes and turns them into puzzles | |
 
-See the [current delivery checklist](PLAN.md) and [final build prompt](../README.md) for the updated targets.
+See the [current delivery checklist](PLAN.md) and [final build prompt](SPEC.md) for the updated targets.
 
 ## What it costs
 

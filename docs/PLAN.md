@@ -1,6 +1,6 @@
 # Delivery checklist
 
-The [final build prompt](../README.md) governs implementation. These are checkpoints within one delivery. Continue through them without waiting for approval between steps. Record evidence for each item as it becomes available.
+The [final build prompt](SPEC.md) governs implementation. These are checkpoints within one delivery. Continue through them without waiting for approval between steps. Record evidence for each item as it becomes available.
 
 - [ ] Freeze evaluation fixtures and record the starting commit, tools, and model.
 - [ ] Run the interactive castle lesson with legal branches and interruptible coaching.

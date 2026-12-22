@@ -1,0 +1,230 @@
+{
+ "commit": "0ca3aefdf8accd05b0921e22231aa5c5fa9f2eb1",
+ "note": "Uncut run of the real app. Sound was off; captions only.",
+ "events": [
+  {
+   "at": 54,
+   "turn": 1,
+   "rev": 0,
+   "branch": "n0",
+   "kind": "puzzle",
+   "detail": "castle-v1"
+  },
+  {
+   "at": 62,
+   "turn": 1,
+   "rev": 6,
+   "branch": "n6",
+   "kind": "say",
+   "detail": "Is the e5 pawn free?"
+  },
+  {
+   "at": 3133,
+   "turn": 2,
+   "rev": 6,
+   "branch": "n6",
+   "kind": "move",
+   "detail": "f3e5"
+  },
+  {
+   "at": 3156,
+   "turn": 2,
+   "rev": 7,
+   "branch": "n7",
+   "kind": "preview",
+   "detail": "Nxe5"
+  },
+  {
+   "at": 3156,
+   "turn": 2,
+   "rev": 7,
+   "branch": "n7",
+   "kind": "search",
+   "detail": "r1bqkbnr/pppp1ppp/8/4N3/2BnP3/8/PPPP1PPP/RNBQK2R"
+  },
+  {
+   "at": 4487,
+   "turn": 2,
+   "rev": 7,
+   "branch": "n7",
+   "kind": "analysis",
+   "detail": "d8g5 depth 14"
+  },
+  {
+   "at": 4503,
+   "turn": 2,
+   "rev": 8,
+   "branch": "n8",
+   "kind": "preview",
+   "detail": "Qg5"
+  },
+  {
+   "at": 4512,
+   "turn": 2,
+   "rev": 8,
+   "branch": "n8",
+   "kind": "say",
+   "detail": "Black can answer Qg5. Which two pieces is the queen attacking? Tap them."
+  },
+  {
+   "at": 6992,
+   "turn": 3,
+   "rev": 8,
+   "branch": "n8",
+   "kind": "tap",
+   "detail": "e5"
+  },
+  {
+   "at": 7003,
+   "turn": 3,
+   "rev": 8,
+   "branch": "n8",
+   "kind": "say",
+   "detail": "Yes, the knight on e5. What else?"
+  },
+  {
+   "at": 8959,
+   "turn": 4,
+   "rev": 8,
+   "branch": "n8",
+   "kind": "tap",
+   "detail": "g2"
+  },
+  {
+   "at": 8975,
+   "turn": 4,
+   "rev": 8,
+   "branch": "n8",
+   "kind": "say",
+   "detail": "Exactly. The queen attacks the knight on e5, which has no defender. And the pawn on g2, which has no defender. That is a double attack: one move, two threats."
+  },
+  {
+   "at": 9872,
+   "turn": 4,
+   "rev": 8,
+   "branch": "n8",
+   "kind": "mark",
+   "detail": "g5-e5 e5"
+  },
+  {
+   "at": 12379,
+   "turn": 4,
+   "rev": 8,
+   "branch": "n8",
+   "kind": "mark",
+   "detail": "g5-e5 e5 g5-g2 g2"
+  },
+  {
+   "at": 14821,
+   "turn": 5,
+   "rev": 8,
+   "branch": "n8",
+   "kind": "ask",
+   "detail": "Wait, what if I castle instead?"
+  },
+  {
+   "at": 14880,
+   "turn": 5,
+   "rev": 10,
+   "branch": "n9",
+   "kind": "preview",
+   "detail": "O-O"
+  },
+  {
+   "at": 14881,
+   "turn": 5,
+   "rev": 10,
+   "branch": "n9",
+   "kind": "say",
+   "detail": "The king goes to g1 and the rook to f1, in one move. That is allowed because neither has moved, the path is clear, and the king crosses no attacked square. What changed: your pawn on g2 now has a defender."
+  },
+  {
+   "at": 14899,
+   "turn": 5,
+   "rev": 10,
+   "branch": "n9",
+   "kind": "mark",
+   "detail": "g1 f1"
+  },
+  {
+   "at": 21212,
+   "turn": 5,
+   "rev": 10,
+   "branch": "n9",
+   "kind": "mark",
+   "detail": "g1-g2 g2"
+  },
+  {
+   "at": 22375,
+   "turn": 6,
+   "rev": 10,
+   "branch": "n9",
+   "kind": "navigate",
+   "detail": "game"
+  },
+  {
+   "at": 23662,
+   "turn": 7,
+   "rev": 11,
+   "branch": "n6",
+   "kind": "puzzle",
+   "detail": "fork-v1"
+  },
+  {
+   "at": 23674,
+   "turn": 7,
+   "rev": 9,
+   "branch": "n9",
+   "kind": "say",
+   "detail": "White just played Nxc7+. Which two black pieces should worry most? Tap them."
+  },
+  {
+   "at": 27079,
+   "turn": 8,
+   "rev": 9,
+   "branch": "n9",
+   "kind": "tap",
+   "detail": "e8"
+  },
+  {
+   "at": 27086,
+   "turn": 8,
+   "rev": 9,
+   "branch": "n9",
+   "kind": "say",
+   "detail": "Yes, the king on e8. What else?"
+  },
+  {
+   "at": 28861,
+   "turn": 9,
+   "rev": 9,
+   "branch": "n9",
+   "kind": "tap",
+   "detail": "a8"
+  },
+  {
+   "at": 29017,
+   "turn": 9,
+   "rev": 9,
+   "branch": "n9",
+   "kind": "say",
+   "detail": "Exactly. The knight attacks the rook on a8, which has no defender. And the king on e8. The knight checks the king and attacks the rook. Black can take the knight with the queen, but then the bishop on f4 takes the queen."
+  },
+  {
+   "at": 29922,
+   "turn": 9,
+   "rev": 9,
+   "branch": "n9",
+   "kind": "mark",
+   "detail": "c7-a8 a8"
+  },
+  {
+   "at": 32387,
+   "turn": 9,
+   "rev": 9,
+   "branch": "n9",
+   "kind": "mark",
+   "detail": "c7-a8 a8 c7-e8 e8"
+  }
+ ]
+}

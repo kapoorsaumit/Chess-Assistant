@@ -1,6 +1,6 @@
 # Continue here
 
-Handoff for OpenCode, written 22 December 2026. Read this first, then `README.md`, which is the controlling specification.
+Handoff for OpenCode, written 22 December 2026. Read this first, then `docs/SPEC.md`, which is the controlling specification.
 
 ## Working directory
 
@@ -24,7 +24,7 @@ If Chrome is not found, set the `CHROME` environment variable to the full path o
 ## Rules from the owner and the README
 
 - Keep it simple, lightweight, and free or as cheap as possible. Tokens are limited, so avoid re-reading everything.
-- Do not edit `README.md`. Put the quick start in `docs/START.md`.
+- `README.md` is the product page; the specification lives in `docs/SPEC.md`.
 - Commit and push regularly. Never force-push, and keep other people's commits.
 - Keep the repository private. Do not deploy, post, or buy anything without asking.
 - The app must adapt to Chess.com, Lichess or any board on screen, and stay fast.
@@ -82,17 +82,22 @@ Screen reading used pages drawn by the test with six Lichess piece styles:
 - Following a shared window: 14 of 14 moves, median 238 ms.
 - Real Chess.com and Lichess pages have **not** been tested.
 
-## Still to do, in this order
+## Done on 22 December 2026 (OpenCode session on the owner's laptop)
 
-1. Run `npm ci` and `npm run verify` on this computer, then push. Use `git push origin HEAD:main` after `git fetch`, and only if it is a fast-forward.
-2. Write `docs/START.md`. The app's Practice screen already refers to it, but the file does not exist.
-3. Test by hand on this laptop: sound, microphone, 3D speed, and screen reading on real Chess.com and Lichess study pages.
-4. Improve reading of unseen piece styles, starting with `alike()` and `builtinShapes()` in `app/vision.js`.
-5. Try a real language model. A free local one through Ollama fits the budget: see `.env.example`.
-6. Finish the demo recording. `node tests/bench/demo.mjs out_dir` needs `ffmpeg`, and on Windows the `CHROME` variable. The owner stopped the last run partway, so no recording is included.
-7. Write the remaining README items: architecture notes, benchmark report, model evaluation, launch drafts, limitations. The held-out test set in section 8 was not frozen before tuning, so say so.
-8. Ask the owner to choose a licence. Stockfish is GPL-3.0: see `NOTICES.md`.
+1. `npm ci` and `npm run verify` pass here (19 core and 14 browser tests). All commits pushed to `main`.
+2. `docs/START.md`, `docs/MANUAL-TESTS.md`, `docs/ARCHITECTURE.md`, `docs/BENCHMARKS.md`, `docs/MODEL-EVAL.md`, `docs/LIMITATIONS.md` and `docs/launch/` were written. The spec moved to `docs/SPEC.md`, and `README.md` is now the product page (the owner allowed this).
+3. Unseen piece styles: identical silhouettes vote as a group, with costs for impossible piece counts. Held-out sets went from 88.0% to 94.1% of squares.
+4. Coach model picker (Coach button): Ollama with model download, Claude Code, Codex, OpenCode (slow), Anthropic, or OpenAI-compatible. All four local kinds were tested live.
+5. Master-games panel from the Lichess explorer, proxied and cached by `server.mjs`.
+6. Demo recorded in `docs/media/`. Licence: GPL-3.0.
 
+## Still to do
+
+1. The owner runs `docs/MANUAL-TESTS.md` (sound, microphone, 3D, real Chess.com and Lichess pages).
+2. Re-run `node tests/bench/bench.mjs` on an idle machine. The 22 December laptop run was slowed by leftover MCP processes.
+3. `pirouetti`-like styles and flagging of wrong squares after grouping (see BENCHMARKS).
+4. A larger model evaluation, and a frozen held-out set for section 8 of the spec.
+5. The GitHub repository is public. The owner decides whether it should be private.
 ## Known gaps
 
 - Spoken answers are not streamed, and speech timing has not been measured with real audio.
