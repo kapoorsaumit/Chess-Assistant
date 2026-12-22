@@ -1,0 +1,10 @@
+import { build } from 'esbuild';
+import { cp, mkdir, rm, stat, readdir } from 'node:fs/promises';
+await rm('dist', { recursive: true, force: true }); await mkdir('dist/engine', { recursive: true });
+await build({ entryPoints: ['app/main.js'], bundle: true, splitting: true, format: 'esm', minify: true, sourcemap: false, target: 'es2022', outdir: 'dist/js', legalComments: 'linked' });
+await cp('app/index.html', 'dist/index.html'); await cp('app/style.css', 'dist/style.css');
+await cp('assets/pieces', 'dist/assets/pieces', { recursive: true }); await cp('assets/pieces.glb', 'dist/assets/pieces.glb');
+for (const f of ['js', 'wasm']) await cp(`node_modules/stockfish/bin/stockfish-19-lite-single.${f}`, `dist/engine/stockfish.${f}`);
+await cp('node_modules/stockfish/Copying.txt', 'dist/engine/LICENSE.txt'); await cp('NOTICES.md', 'dist/notices.txt');
+let t = 0; const walk = async (d) => { for (const e of await readdir(d, { withFileTypes: true })) e.isDirectory() ? await walk(`${d}/${e.name}`) : (t += (await stat(`${d}/${e.name}`)).size); }; await walk('dist');
+console.log(`Built dist/ (${(t / 1e6).toFixed(1)} MB)`);

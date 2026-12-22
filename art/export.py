@@ -1,4 +1,4 @@
-"""Renders one small picture per piece: python art/export.py assets/pieces"""
+"""Renders one small picture per piece and the 3D set: python art/export.py assets/pieces"""
 import math
 import sys
 from pathlib import Path
@@ -36,3 +36,10 @@ for k, o in shapes.items():
         o.data.materials.append(M[c])
         scene.render((out / f"{c}{k}.png").resolve())
     o.hide_render = True
+
+# the same shapes, lighter, for the 3D board
+scene.reset()
+for k, o in chess_set.build_set(36).items():
+    o.name = o.data.name = k
+bpy.ops.export_scene.gltf(filepath=str(ROOT / "assets/pieces.glb"), export_format="GLB", export_yup=True,
+                          export_materials="NONE", export_texcoords=False)

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chess Assistant</title>
+<meta name="description" content="A chess coach you can interrupt. Try a move, ask what if, and see what changes on the board.">
+<meta property="og:title" content="Is the e5 pawn free?">
+<meta property="og:description" content="White to move. Play it and find out.">
+<meta name="theme-color" content="#17110d">
+<link rel="icon" href="/assets/pieces/wn.webp">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+  <a class="brand" href="/try/castle"><img src="/assets/pieces/wn.webp" alt="" width="30" height="30">Chess Assistant</a>
+  <nav aria-label="Modes"><button data-mode="learn">Learn</button><button data-mode="practice">Practice</button><button data-mode="review">Review</button><button data-mode="screen">Screen</button></nav>
+</header>
+<main>
+  <section class="table" aria-label="Board">
+    <div id="board" tabindex="0" role="application" aria-label="Chess board. Use the arrow keys to move, Enter to pick up and put down a piece." aria-describedby="status">
+      <div id="b3"></div><div id="b2" hidden></div><div id="promo" hidden role="dialog" aria-label="Choose a piece"></div>
+    </div>
+    <div class="tools">
+      <button data-nav="back" aria-label="Step back">&#8592;</button><button data-nav="forward" aria-label="Step forward">&#8594;</button>
+      <button id="togame" data-nav="game" hidden>Return to the game</button>
+      <span id="status" role="status"></span>
+      <button id="flip">Flip</button><button id="view" aria-pressed="true">3D</button>
+    </div>
+  </section>
+  <aside id="panel" aria-label="Coach">
+    <div id="sheet" hidden></div>
+    <div id="review" hidden></div>
+    <div id="log" role="log" aria-live="polite" aria-label="Conversation"></div>
+    <div id="chips"></div>
+    <form id="ask">
+      <button type="button" id="mic" aria-pressed="false" aria-label="Speak"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V22h2v-3.100A7 7 0 0 0 19 12h-2Z"/></svg></button>
+      <input id="text" autocomplete="off" maxlength="400" placeholder="Ask: what if I castle?" aria-label="Ask the coach">
+      <button id="send">Ask</button><button type="button" id="stop" hidden>Stop</button>
+    </form>
+    <div class="foot"><span id="state">Ready</span><button id="sound" aria-pressed="true">Sound on</button><button id="pop" hidden>Float</button><button id="inspect" aria-expanded="false">Inspect the build</button></div>
+    <pre id="trace" hidden aria-label="Event trace"></pre>
+  </aside>
+</main>
+<video id="cam" hidden muted playsinline></video>
+<noscript>Chess Assistant needs JavaScript.</noscript>
+<script type="module" src="/js/main.js"></script>
+</body>
+</html>
