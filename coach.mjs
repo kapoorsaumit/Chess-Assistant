@@ -83,8 +83,8 @@ function runCli(c, prompt, signal) {
   else if (c.cli === 'codex') { cmd = 'codex'; args = ['exec', '--sandbox', 'read-only', '--skip-git-repo-check', '--ephemeral', '--color', 'never', ...m]; }
   else { writeFileSync(path.join(dir, 'request.txt'), prompt); stdin = null; cmd = 'opencode'; args = ['run', ...m, '--file', 'request.txt', 'Answer the coaching request in the attached file. Reply with the JSON only.']; }
   return new Promise((resolve, reject) => {
-    // Windows installs these as .cmd or .ps1 shims, which need a shell; every argument above is fixed text.
-    const p = spawn(cmd, args, { cwd: dir, shell: process.platform === 'win32', windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
+    // Windows installs these as .cmd shims, which only cmd.exe can start; every argument above is fixed text.
+    const win = process.platform === 'win32', p = spawn(win ? 'cmd.exe' : cmd, win ? ['/d', '/c', cmd, ...args] : args, { cwd: dir, windowsHide: true, stdio: ['pipe', 'pipe', 'pipe'] });
     let out = '', err = '';
     const end = () => { try { rmSync(dir, { recursive: true, force: true }); } catch {} };
     const stop = () => { p.kill(); };

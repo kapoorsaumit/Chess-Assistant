@@ -162,7 +162,7 @@ function modelSheet() {
   const [uLbl, url] = field('Server address', { value: cur.url || '', placeholder: 'https://api.openai.com/v1' });
   const [kLbl, key] = field('API key', { type: 'password', placeholder: cur.hasKey ? 'saved; leave empty to keep it' : 'paste your key', autocomplete: 'off' });
   const kind = h('select', {}, [['off', 'Board only (free, no model)'], ['ollama', 'Ollama on this computer (free)'], ['cli', 'Claude Code, Codex or OpenCode'], ['anthropic', 'Anthropic API key'], ['openai', 'OpenAI-compatible API key']].map(([v, t]) => h('option', { value: v, textContent: t, selected: (cur.kind || 'off') === v })));
-  const cli = h('select', {}, Object.entries(cur.clis || {}).map(([v, has]) => h('option', { value: v, textContent: `${{ claude: 'Claude Code', codex: 'Codex', opencode: 'OpenCode' }[v]}${has ? '' : ' (not found)'}`, disabled: !has, selected: cur.cli === v })));
+  const cli = h('select', {}, Object.entries(cur.clis || {}).map(([v, has]) => h('option', { value: v, textContent: `${{ claude: 'Claude Code (about 5 s)', codex: 'Codex (about 15 s)', opencode: 'OpenCode (1 to 3 min, not recommended)' }[v]}${has ? '' : ' (not found)'}`, disabled: !has, selected: cur.cli === v })));
   const extra = h('div');
   const draw = () => {
     const k = kind.value, o = status.ollama || {};
