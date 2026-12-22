@@ -79,8 +79,10 @@ export function cell(img, b, r, c) {
   for (let i = 0; i < N * N; i++) { m[i] = out[i] ? 0 : 1; if (m[i]) { area++; const x = i % N, y = (i / N) | 0; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); L.push(lum(rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2])); } }
   const h = y1 - y0 + 1, w = x1 - x0 + 1;
   if (area < N * N * .07 || h < N * .34 || w < N * .16) return { empty: true, bg };
-  L.sort((a, b2) => a - b2);
-  return { empty: false, light: L[(L.length * .6) | 0], shape: norm(m, x0, y0, w, h), aspect: w / h, height: h / N, bg };
+  // shade: the inside only, so dark outlines on white pieces do not count
+  const inner = []; for (let y = 2; y < N - 2; y++) for (let x = 2; x < N - 2; x++) { const i = y * N + x; if (m[i] && m[i - 1] && m[i + 1] && m[i - N] && m[i + N] && m[i - 2] && m[i + 2] && m[i - 2 * N] && m[i + 2 * N]) inner.push(lum(rgb[i * 3], rgb[i * 3 + 1], rgb[i * 3 + 2])); }
+  const tone = inner.length > 20 ? inner : L, bright = tone.filter((v) => v > 128).length / tone.length;
+  return { empty: false, light: tone.reduce((a, v) => a + v, 0) / tone.length * .5 + bright * 127, shape: norm(m, x0, y0, w, h), aspect: w / h, height: h / N, bg };
 }
 
 function norm(m, x0, y0, w, h) {
@@ -98,7 +100,15 @@ function alike(a, b) {
 const START = ['rnbqkbnr', 'pppppppp', '', '', '', '', 'PPPPPPPP', 'RNBQKBNR'];
 
 export class Reader {
-  constructor(builtin = []) { this.builtin = builtin; this.learned = null; }
+  constructor(builtin = [], styles = []) { this.builtin = builtin; this.learned = null; this.styles = styles; }
+
+  /** Remembers a piece style from a board the learner has confirmed. Needs all twelve pieces. */
+  remember(cells, grid) {
+    const a = [];
+    cells.forEach((row, r) => row.forEach((x, c) => { const p = grid[r][c]; if (!x.empty && p) a.push({ shape: x.shape, aspect: x.aspect, height: x.height, light: x.light, t: p.toLowerCase(), w: p !== p.toLowerCase(), scaled: true }); }));
+    if (new Set(a.map((x) => x.t + x.w)).size < 12) return false;
+    this.learned = a; this.styles = [a, ...this.styles].slice(0, 6); return true;
+  }
 
   /** img: ImageData. Returns { board, grid, uncertain, flipped, learned } or null. */
   read(img, board = findBoard(img)) {
@@ -109,14 +119,21 @@ export class Reader {
     let cut = 128, gap = 0;
     for (let i = 1; i < lights.length; i++) { const mid = (lights[i] + lights[i - 1]) / 2; if (mid > 55 && mid < 215 && lights[i] - lights[i - 1] > gap) { gap = lights[i] - lights[i - 1]; cut = mid; } }
     const white = (x) => x.light > cut;
-    let isStart = full.join() === '8,8,0,0,0,0,8,8' && new Set(cells[0].concat(cells[1]).map(white)).size === 1 && new Set(cells[6].concat(cells[7]).map(white)).size === 1 && white(cells[0][0]) !== white(cells[7][0]);
+    // the pawns are the plainest shapes, so they decide the colours of a starting position
+    const isStart = full.join() === '8,8,0,0,0,0,8,8' && new Set(cells[1].map(white)).size === 1 && new Set(cells[6].map(white)).size === 1 && white(cells[1][0]) !== white(cells[6][0]);
     let flipped = null;
     if (isStart) {
-      flipped = !white(cells[7][0]);
+      flipped = !white(cells[6][0]);
       const learned = [];
-      cells.forEach((row, r) => row.forEach((x, c) => { if (!x.empty) learned.push({ ...x, t: START[r][flipped ? 7 - c : c].toLowerCase(), scaled: true }); }));
+      cells.forEach((row, r) => row.forEach((x, c) => { if (!x.empty) learned.push({ ...x, t: START[r][flipped ? 7 - c : c].toLowerCase(), scaled: true, w: (r > 3) !== flipped }); }));
       this.learned = learned;
     }
+    if (!isStart && !this.learned) {
+      const some = cells.flat().filter((x) => !x.empty), fit = (st) => some.reduce((s, x) => s + Math.max(...st.map((t) => alike(x, t))), 0) / (some.length || 1);
+      const top = this.styles.map((st) => [fit(st), st]).sort((a, b) => b[0] - a[0])[0];
+      if (top && top[0] > .93) this.learned = top[1];
+    }
+    const known = this.learned && Object.fromEntries([...'kqrbnp'].map((t) => { const v = (w) => { const a = this.learned.filter((x) => x.t === t && x.w === w).map((x) => x.light); return a.reduce((p, q) => p + q, 0) / a.length; }; return [t, (v(true) + v(false)) / 2]; }));
     const T = this.learned || this.builtin, uncertain = [];
     const got = cells.map((row, r) => row.map((x, c) => {
       if (x.empty) return null;
@@ -124,7 +141,7 @@ export class Reader {
       for (const t of T) sc[t.t] = Math.max(sc[t.t] ?? -1, alike(x, t));
       if (r === 0 || r === 7) sc.p = -1;
       const o = Object.entries(sc).sort((a, b) => b[1] - a[1]);
-      return { r, c, w: white(x), sc, t: o[0][0], sure: o[0][1] - (o[1]?.[1] ?? 0), score: o[0][1] };
+      return { r, c, w: known ? x.light > known[o[0][0]] : white(x), sc, t: o[0][0], sure: o[0][1] - (o[1]?.[1] ?? 0), score: o[0][1] };
     }));
     // exactly one king each
     for (const w of [true, false]) {
@@ -138,7 +155,7 @@ export class Reader {
     }
     const grid = got.map((row) => row.map((p) => (p ? (p.w ? p.t.toUpperCase() : p.t) : '')));
     got.flat().forEach((p) => { if (p && (p.sure < .035 || p.score < .45)) uncertain.push([p.r, p.c]); });
-    return { board, grid, uncertain, flipped, learned: !!this.learned, start: isStart };
+    return { board, cells, grid, uncertain, flipped, learned: !!this.learned, start: isStart };
   }
 }
 

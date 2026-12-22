@@ -6,12 +6,13 @@ import { Tree } from '../core/tree.js';
 export function screenMode({ h, sheet, closeSheet, session, orient, notice, video, clearLog, go }) {
   const cv = document.createElement('canvas'), g = cv.getContext('2d', { willReadFrequently: true });
   let reader, stream, timer, box, last = '', steady = 0, lost = 0, found = null, paused = false, flipped = false;
-  const api = { get active() { return !!stream; }, open, stop, readImage, lastRead: null };
+  const api = { get active() { return !!stream; }, open, stop, readImage, lastRead: null, reader: () => ready().then(() => reader) };
 
   async function ready() {
     if (reader) return;
     const im = {}; await Promise.all([...'kqrbnp'].map((t) => new Promise((ok) => { const i = new Image(); i.onload = i.onerror = ok; i.src = `/assets/pieces/b${t}.webp`; im[t] = i; })));
-    reader = new Reader(await builtinShapes(im, document.createElement('canvas')));
+    let styles = []; try { styles = (JSON.parse(localStorage.getItem('chess-assistant.styles')) || []).map((s) => s.map((x) => ({ ...x, shape: Uint8Array.from(x.shape) }))); } catch { /* start fresh */ }
+    reader = new Reader(await builtinShapes(im, document.createElement('canvas')), styles);
   }
   function open(message) {
     if (stream) return status();
@@ -44,7 +45,8 @@ export function screenMode({ h, sheet, closeSheet, session, orient, notice, vide
     const use = () => {
       const pl = placement(grid, flipped), at = (s) => pl.split('/')[8 - s[1]].replace(/\d/g, (n) => '1'.repeat(n))[s.charCodeAt(0) - 97]; let cr = '';
       if (rights.checked) { if (at('e1') === 'K') { if (at('h1') === 'R') cr += 'K'; if (at('a1') === 'R') cr += 'Q'; } if (at('e8') === 'k') { if (at('h8') === 'r') cr += 'k'; if (at('a8') === 'r') cr += 'q'; } }
-      try { const tree = new Tree(`${pl} ${turn.value} ${cr || '-'} - 0 1`); const o = tree.chess(); if (o.isAttacked(o.findPiece({ type: 'k', color: turn.value === 'w' ? 'b' : 'w' })[0], turn.value)) throw new Error('the side that just moved is in check, so check whose turn it is'); closeSheet(); clearLog(); orient(!flipped); session.startFree(tree, stream ? 'Got it. I am following this board. Ask me anything about it.' : 'Got it. Ask me anything about this position.'); if (stream) { box = found.board; last = signature(); lost = 0; paused = false; } } catch (e) { err.textContent = `That position is not possible: ${e.message.replace('Invalid FEN: ', '')}.`; }
+      try { const tree = new Tree(`${pl} ${turn.value} ${cr || '-'} - 0 1`); const o = tree.chess(); if (o.isAttacked(o.findPiece({ type: 'k', color: turn.value === 'w' ? 'b' : 'w' })[0], turn.value)) throw new Error('the side that just moved is in check, so check whose turn it is'); if (found.cells && reader.remember(found.cells, grid)) try { localStorage.setItem('chess-assistant.styles', JSON.stringify(reader.styles.map((s) => s.map((x) => ({ ...x, shape: [...x.shape].join('') }))))); } catch { /* storage off */ }
+        closeSheet(); clearLog(); orient(!flipped); session.startFree(tree, stream ? 'Got it. I am following this board. Ask me anything about it.' : 'Got it. Ask me anything about this position.'); if (stream) { box = found.board; last = signature(); lost = 0; paused = false; } } catch (e) { err.textContent = `That position is not possible: ${e.message.replace('Invalid FEN: ', '')}.`; }
     };
     sheet('Is this right?', note ? h('p', { textContent: note }) : null, h('p', { textContent: `${bad.size ? `I am unsure about the ${bad.size} outlined square${bad.size > 1 ? 's' : ''}. ` : ''}Tap a square to change it. This replaces the board you have now.` }), fix, h('label', {}, 'At the bottom', side), h('label', {}, 'Whose move is it?', turn), h('label', { className: 'tick' }, rights, 'Kings and rooks on their home squares have not moved'), h('p', { textContent: 'A picture cannot show whose turn it is or who may castle, so please check.' }), err, h('div', { className: 'row' }, h('button', { className: 'main', textContent: 'Use this position', onclick: use }), h('button', { textContent: 'Mark the board myself', onclick: () => crop(img, 'Drag a box around the board, corner to corner.') }), h('button', { textContent: 'Cancel', onclick: () => { if (stream) stop(); closeSheet(); } })));
   }

@@ -302,7 +302,7 @@ export class Session {
     this.#event('preview', rp.san);
     const foe = colorName(rp.color), sample = none ? `The engine is unavailable. One reply worth seeing is ${rp.san}.` : `${foe} can answer ${rp.san}.`;
     if (hits.length > 1) {
-      if (quiz) return this.#askTargets(t, rp.to, [sample, `Which ${hits.length} pieces is the ${NAMES[rp.piece]} attacking? Tap them.`]);
+      if (quiz) return this.#askTargets(t, rp.to, [sample, `Which ${["", "", "two", "three", "four"][hits.length] || "of these"} pieces is the ${NAMES[rp.piece]} attacking? Tap them.`]);
       return void this.#revealTargets(t, rp.to, hits, [sample]);
     }
     const lead = this.#describe(mv, f)[0], now = T.chess();

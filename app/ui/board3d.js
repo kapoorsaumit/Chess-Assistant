@@ -38,21 +38,21 @@ export class Board3D {
   constructor(el) {
     this.el = el; this.live = new Map(); this.white = true; this.anim = []; this.frames = [];
     const r = this.r = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.12;
+    r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1.0;
     el.append(r.domElement);
     r.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); this.onlost?.(); });
     const S = this.scene = new THREE.Scene(), pm = new THREE.PMREMGenerator(r);
-    S.environment = pm.fromScene(new RoomEnvironment(), .04).texture; S.environmentIntensity = .42;
+    S.environment = pm.fromScene(new RoomEnvironment(), .04).texture; S.environmentIntensity = .5;
     const key = new THREE.DirectionalLight(0xffe2bd, 2.7); key.position.set(-6, 9, 3.5); key.castShadow = true; key.shadow.mapSize.set(2048, 2048); key.shadow.radius = 5; key.shadow.bias = -.0004; key.shadow.normalBias = .02;
     Object.assign(key.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 22 }); S.add(key);
     const rim = new THREE.DirectionalLight(0xbfd4ff, 1.1); rim.position.set(6, 5, -7); S.add(rim);
     this.cam = new THREE.PerspectiveCamera(30, 1, .1, 60);
     const top = new THREE.Mesh(new THREE.BoxGeometry(8, .12, 8), new THREE.MeshPhysicalMaterial({ map: woodTexture([84, 47, 28], [205, 169, 122], 9), roughness: .42, clearcoat: .3, clearcoatRoughness: .3 }));
     top.position.y = -.06; top.receiveShadow = true; S.add(top);
-    const fm = grain(new THREE.MeshPhysicalMaterial({ color: 0x3a1f13, roughness: .38, clearcoat: .4, clearcoatRoughness: .25 }), .7);
+    const fm = grain(new THREE.MeshPhysicalMaterial({ color: 0x3a1f13, roughness: .38, clearcoat: .4, clearcoatRoughness: .25 }), .12);
     const frame = new THREE.Mesh(new THREE.BoxGeometry(9.1, .22, 9.1), fm); frame.position.y = -.135; frame.receiveShadow = frame.castShadow = true; S.add(frame);
     this.labels = new THREE.Group(); S.add(this.labels); this.marks = new THREE.Group(); S.add(this.marks);
-    this.mats = { w: grain(new THREE.MeshPhysicalMaterial({ color: 0xe9d8b8, roughness: .36, clearcoat: .35, clearcoatRoughness: .25, sheen: .2 }), .2), b: grain(new THREE.MeshPhysicalMaterial({ color: 0x4a281a, roughness: .3, clearcoat: .55, clearcoatRoughness: .2 }), .8) };
+    this.mats = { w: grain(new THREE.MeshPhysicalMaterial({ color: 0xc9ab7c, roughness: .4, clearcoat: .35, clearcoatRoughness: .25, sheen: .2 }), .2), b: grain(new THREE.MeshPhysicalMaterial({ color: 0x4a281a, roughness: .3, clearcoat: .55, clearcoatRoughness: .2 }), .8) };
     this.ray = new THREE.Raycaster();
     new ResizeObserver(() => this.resize()).observe(el);
   }

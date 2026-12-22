@@ -32,7 +32,7 @@ for (const [name, opts, flip] of [['desktop', {}, false], ['phone, board flipped
   await check(`castle lesson, ${name}`, async (p) => {
     await go(p); if (flip) await p.click('#flip');
     await heard(p, /Is the e5 pawn free/); if (shots) await p.screenshot({ path: `${shots}/${flip ? 'phone' : 'desk'}-1.png` });
-    await click(p, 'f3'); await click(p, 'e5'); await heard(p, /Which 2 pieces/);
+    await click(p, 'f3'); await click(p, 'e5'); await heard(p, /Which two pieces/);
     await click(p, 'e5'); await click(p, 'g2'); await heard(p, /double attack/);
     if (shots) { await p.waitForTimeout(1800); await p.screenshot({ path: `${shots}/${flip ? 'phone' : 'desk'}-2.png` }); }
     await ask(p, 'Wait, what if I castle instead?'); await heard(p, /rook to f1.*g2 now has a defender/);
@@ -84,7 +84,7 @@ await check('microphone: denied, spoken question, echo ignored, barge-in', async
 });
 await check('3D board: renders, moves by click, survives losing the graphics context', async (p) => {
   await go(p); assert.equal(await p.evaluate(() => document.documentElement.dataset.ready), '3d'); if (shots) { await p.waitForTimeout(700); await p.screenshot({ path: `${shots}/3d-1.png` }); }
-  const at = (s) => p.evaluate((x) => __coach.boards['3d'].screen(x), s); for (const s of ['f3', 'e5']) { const { x, y } = await at(s); await p.mouse.click(x, y); } await heard(p, /Which 2 pieces/); for (const s of ['e5', 'g2']) { const { x, y } = await at(s); await p.mouse.click(x, y - 6); } await heard(p, /double attack/); await p.waitForTimeout(3500); if (shots) await p.screenshot({ path: `${shots}/3d-2.png` });
+  const at = (s) => p.evaluate((x) => __coach.boards['3d'].screen(x), s); for (const s of ['f3', 'e5']) { const { x, y } = await at(s); await p.mouse.click(x, y); } await heard(p, /Which two pieces/); for (const s of ['e5', 'g2']) { const { x, y } = await at(s); await p.mouse.click(x, y - 6); } await heard(p, /double attack/); await p.waitForTimeout(3500); if (shots) await p.screenshot({ path: `${shots}/3d-2.png` });
   await p.evaluate(() => __coach.boards['3d'].r.getContext().getExtension('WEBGL_lose_context').loseContext()); await p.waitForSelector('#b2:not([hidden])'); await click(p, 'a2');
 }, { view: '3d', noisy: true });
 await check('3D on a phone', async (p) => { await go(p); await p.waitForTimeout(700); if (shots) await p.screenshot({ path: `${shots}/3d-phone.png` }); }, { view: '3d', viewport: { width: 375, height: 740 }, isMobile: true, deviceScaleFactor: 2, noisy: true });
