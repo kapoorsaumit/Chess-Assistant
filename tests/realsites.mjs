@@ -54,6 +54,8 @@ const SIZES = [[1280, 860], [900, 700]];
 const app = await b.newPage(); await app.addInitScript(() => localStorage.setItem('chess-assistant.settings', '{"view":"2d","sound":false}'));
 await app.goto(U); await app.waitForFunction(() => globalThis.__screen && document.documentElement.dataset.ready);
 const ctx = await b.newContext({ userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36', locale: 'en-US' });
+// LICHESS_SET=merida (for example) asks Lichess to show another piece set, the way its settings menu does for visitors
+if (process.env.LICHESS_SET) { const s = await ctx.newPage(); await s.goto('https://lichess.org/', { waitUntil: 'domcontentloaded' }); console.log('Lichess piece set', process.env.LICHESS_SET, await s.evaluate((v) => fetch('/pref/pieceSet', { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', 'x-requested-with': 'XMLHttpRequest' }, body: `pieceSet=${v}` }).then((r) => r.status), process.env.LICHESS_SET)); await s.close(); }
 const rows = [];
 for (const t of TARGETS) for (const [w, h] of SIZES) {
   const page = await ctx.newPage(); await page.setViewportSize({ width: w, height: h });
