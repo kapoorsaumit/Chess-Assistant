@@ -1,9 +1,9 @@
 {
- "commit": "0ca3aefdf8accd05b0921e22231aa5c5fa9f2eb1",
+ "commit": "7a4ca1f9c373237ff279034f0c229957bf12aa49",
  "note": "Uncut run of the real app. Sound was off; captions only.",
  "events": [
   {
-   "at": 54,
+   "at": 174,
    "turn": 1,
    "rev": 0,
    "branch": "n0",
@@ -11,7 +11,7 @@
    "detail": "castle-v1"
   },
   {
-   "at": 62,
+   "at": 192,
    "turn": 1,
    "rev": 6,
    "branch": "n6",
@@ -19,7 +19,7 @@
    "detail": "Is the e5 pawn free?"
   },
   {
-   "at": 3133,
+   "at": 2589,
    "turn": 2,
    "rev": 6,
    "branch": "n6",
@@ -27,7 +27,7 @@
    "detail": "f3e5"
   },
   {
-   "at": 3156,
+   "at": 2600,
    "turn": 2,
    "rev": 7,
    "branch": "n7",
@@ -35,7 +35,7 @@
    "detail": "Nxe5"
   },
   {
-   "at": 3156,
+   "at": 2600,
    "turn": 2,
    "rev": 7,
    "branch": "n7",
@@ -43,7 +43,7 @@
    "detail": "r1bqkbnr/pppp1ppp/8/4N3/2BnP3/8/PPPP1PPP/RNBQK2R"
   },
   {
-   "at": 4487,
+   "at": 3025,
    "turn": 2,
    "rev": 7,
    "branch": "n7",
@@ -51,7 +51,7 @@
    "detail": "d8g5 depth 14"
   },
   {
-   "at": 4503,
+   "at": 3033,
    "turn": 2,
    "rev": 8,
    "branch": "n8",
@@ -59,7 +59,7 @@
    "detail": "Qg5"
   },
   {
-   "at": 4512,
+   "at": 3040,
    "turn": 2,
    "rev": 8,
    "branch": "n8",
@@ -67,7 +67,7 @@
    "detail": "Black can answer Qg5. Which two pieces is the queen attacking? Tap them."
   },
   {
-   "at": 6992,
+   "at": 5606,
    "turn": 3,
    "rev": 8,
    "branch": "n8",
@@ -75,7 +75,7 @@
    "detail": "e5"
   },
   {
-   "at": 7003,
+   "at": 5612,
    "turn": 3,
    "rev": 8,
    "branch": "n8",
@@ -83,7 +83,7 @@
    "detail": "Yes, the knight on e5. What else?"
   },
   {
-   "at": 8959,
+   "at": 6668,
    "turn": 4,
    "rev": 8,
    "branch": "n8",
@@ -91,7 +91,7 @@
    "detail": "g2"
   },
   {
-   "at": 8975,
+   "at": 6670,
    "turn": 4,
    "rev": 8,
    "branch": "n8",
@@ -99,7 +99,7 @@
    "detail": "Exactly. The queen attacks the knight on e5, which has no defender. And the pawn on g2, which has no defender. That is a double attack: one move, two threats."
   },
   {
-   "at": 9872,
+   "at": 7485,
    "turn": 4,
    "rev": 8,
    "branch": "n8",
@@ -107,7 +107,7 @@
    "detail": "g5-e5 e5"
   },
   {
-   "at": 12379,
+   "at": 9965,
    "turn": 4,
    "rev": 8,
    "branch": "n8",
@@ -115,7 +115,7 @@
    "detail": "g5-e5 e5 g5-g2 g2"
   },
   {
-   "at": 14821,
+   "at": 10430,
    "turn": 5,
    "rev": 8,
    "branch": "n8",
@@ -123,7 +123,7 @@
    "detail": "Wait, what if I castle instead?"
   },
   {
-   "at": 14880,
+   "at": 10448,
    "turn": 5,
    "rev": 10,
    "branch": "n9",
@@ -131,7 +131,7 @@
    "detail": "O-O"
   },
   {
-   "at": 14881,
+   "at": 10448,
    "turn": 5,
    "rev": 10,
    "branch": "n9",
@@ -139,7 +139,7 @@
    "detail": "The king goes to g1 and the rook to f1, in one move. That is allowed because neither has moved, the path is clear, and the king crosses no attacked square. What changed: your pawn on g2 now has a defender."
   },
   {
-   "at": 14899,
+   "at": 10458,
    "turn": 5,
    "rev": 10,
    "branch": "n9",
@@ -147,7 +147,7 @@
    "detail": "g1 f1"
   },
   {
-   "at": 21212,
+   "at": 16748,
    "turn": 5,
    "rev": 10,
    "branch": "n9",
@@ -155,7 +155,7 @@
    "detail": "g1-g2 g2"
   },
   {
-   "at": 22375,
+   "at": 17501,
    "turn": 6,
    "rev": 10,
    "branch": "n9",
@@ -163,7 +163,7 @@
    "detail": "game"
   },
   {
-   "at": 23662,
+   "at": 18736,
    "turn": 7,
    "rev": 11,
    "branch": "n6",
@@ -171,7 +171,7 @@
    "detail": "fork-v1"
   },
   {
-   "at": 23674,
+   "at": 18744,
    "turn": 7,
    "rev": 9,
    "branch": "n9",
@@ -179,7 +179,7 @@
    "detail": "White just played Nxc7+. Which two black pieces should worry most? Tap them."
   },
   {
-   "at": 27079,
+   "at": 21628,
    "turn": 8,
    "rev": 9,
    "branch": "n9",
@@ -187,7 +187,7 @@
    "detail": "e8"
   },
   {
-   "at": 27086,
+   "at": 21631,
    "turn": 8,
    "rev": 9,
    "branch": "n9",
@@ -195,7 +195,7 @@
    "detail": "Yes, the king on e8. What else?"
   },
   {
-   "at": 28861,
+   "at": 22588,
    "turn": 9,
    "rev": 9,
    "branch": "n9",
@@ -203,7 +203,7 @@
    "detail": "a8"
   },
   {
-   "at": 29017,
+   "at": 22591,
    "turn": 9,
    "rev": 9,
    "branch": "n9",
@@ -211,7 +211,7 @@
    "detail": "Exactly. The knight attacks the rook on a8, which has no defender. And the king on e8. The knight checks the king and attacks the rook. Black can take the knight with the queen, but then the bishop on f4 takes the queen."
   },
   {
-   "at": 29922,
+   "at": 23373,
    "turn": 9,
    "rev": 9,
    "branch": "n9",
@@ -219,7 +219,7 @@
    "detail": "c7-a8 a8"
   },
   {
-   "at": 32387,
+   "at": 25842,
    "turn": 9,
    "rev": 9,
    "branch": "n9",
