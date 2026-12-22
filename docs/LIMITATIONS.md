@@ -12,7 +12,11 @@ Written 22 December 2026. Each item says how it was checked.
 - 3D boards, boards with arrows drawn over them, and heavily animated themes are not supported.
 
 ## Voice
-- Tested with a fake microphone and silent speech only. Real audio, echo on laptop speakers and spoken-answer timing are unmeasured.
+- Real speakers were measured automatically on one laptop (see `BENCHMARKS.md`):
+  - Speech starts 117 ms after a question (median), by the browser event.
+  - Stop to silence: p95 211 ms, which misses the 150 ms target.
+  - No self-echo in 5 hands-free trials.
+- **Spoken input has not been verified with a real voice.** Automated attempts with a synthetic voice were inconclusive (`MANUAL-TESTS.md` S3).
 - Spoken answers are not streamed. Speech starts once the whole answer is ready.
 - Chrome sends speech-to-text audio to Google's servers. The app tells the learner before turning the microphone on.
 

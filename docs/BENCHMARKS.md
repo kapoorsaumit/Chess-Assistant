@@ -55,7 +55,9 @@ Run on 22 December 2026 against public pages in headless Chrome 159, with no log
 - 6 of 14 boards were exact. Every board was found except one, where the board runs off the bottom of a 900×700 window.
 - **Chess.com's Neo set is misread in a fixed pattern**: bishop→knight, knight→rook, rook→bishop. The groups are right but the labels are swapped, and most of these errors are not flagged.
 - Each read took 420–640 ms per full frame.
-- Not yet tested: a chess-book PDF, a paused YouTube video, and board themes other than the defaults.
+- **Other Lichess piece sets** (`LICHESS_SET=...`, set the way the site's settings menu does it): Merida 4 of 8 boards exact, Staunty 3 of 8. The same swapped-label pattern (B↔R, B↔N, K↔Q), mostly not flagged. The side was wrong once.
+- **Browser zoom** (`ZOOM=0.8` / `1.25`): at 80%, Lichess drops to 47–58 of 64 on some boards. At 125%, the board often runs off the bottom of the window and the reader reads the wrong area (as low as 17 of 64) instead of saying the board is cut off.
+- Not yet tested: a chess-book PDF, a paused YouTube video, and board colour themes other than the defaults.
 
 **Following a real board** (`tests/follow-real.mjs`): a Lichess analysis board was stepped through 24 plies, including en passant, promotion to a queen, castling on both sides, a page scroll, two window resizes and a board flip. All **24 of 24** moves were followed, with **0 wrong commits**. From the first changed frame to the committed move: median 322 ms, p95 346 ms (n=24). That misses the phase 2 target of 250 ms at p95.
 
@@ -97,3 +99,17 @@ The most common misreads before the change: white pawn read as rook (90), black 
 ## Model connections: `node tests/bench/models.mjs <kind:name> ...`
 
 See `MODEL-EVAL.md`.
+
+## Real speakers, microphone and screen: `node tests/bench/audio.mjs`
+
+Run on 22 December 2026 in a visible Chrome 159 window on the laptop, with the speakers at 86%, the built-in Realtek microphone array and the RTX 5050. Speech used the local Windows voice "Microsoft David". Results for each row are in `MANUAL-TESTS.md` (S1–S5, G1–G3).
+
+| What | Result | Target (NEXT-PROMPT phase 5) |
+| --- | --- | --- |
+| Question to speech start (browser event) | median 117 ms, p95 479 ms, n=30 | first useful word at most 800 ms p95: met, by the event |
+| Stop button to silence (heard by the microphone) | median 49 ms, p95 211 ms, n=15 | at most 150 ms p95: **missed** |
+| Stop button to speech end (browser event) | median 48 ms, p95 59 ms, n=15 | |
+| New question to old speech end (browser event) | median 63 ms, p95 73 ms, n=15 | |
+| Hands-free on laptop speakers: coach heard itself | 0 of 5 | |
+
+The acoustic start of speech was detected in only 5 of 30 trials: the built-in microphone hears the speakers faintly (level p99 0.047 against 0.013 in the room). So speech start is reported from browser events, which may come slightly before the first audible sound. Spoken input (S3) could not be tested without a person.
