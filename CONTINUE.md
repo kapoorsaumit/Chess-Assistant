@@ -1,5 +1,7 @@
 # Continue here
 
+> **Newer instructions:** the next round of work is in [NEXT-PROMPT.md](NEXT-PROMPT.md). This file is the older handoff.
+
 Handoff for OpenCode, written 22 December 2026. Read this first, then `docs/SPEC.md`, which is the controlling specification.
 
 ## Working directory

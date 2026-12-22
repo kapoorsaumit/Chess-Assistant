@@ -25,7 +25,7 @@ Everything runs on the learner's computer. A small Node server serves the built 
 1. Text, speech or a board move reaches `session.ask()` or `session.boardMove()`. Each input starts a new **turn** `t`. Any speech still playing stops at once.
 2. `intent.js` decides what was meant: a move ("Nxe5", "knight takes e five"), a what-if, navigation ("go back") or an open question.
 3. `facts.js` works out what is true on the board: legal moves, what is attacked and defended, and whether a capture loses material. Stockfish checks anything that needs depth.
-4. Board questions are answered from those facts, so they are free and work offline. Open questions go to the chosen model **with the facts attached**. The reply is parsed as JSON, and every move or square it names is checked. Wrong claims are replaced by the verified facts.
+4. Board questions are answered from those facts, so they are free and work offline. Open questions go to the chosen model **with the facts attached**. The reply is parsed as JSON, and the moves, pieces, mates and winning claims it names are checked against the board and engine. If one fails, the whole reply is dropped and the board-only answer is used. General advice is not checked.
 5. Before anything asynchronous speaks or changes the board, it calls `live(t)`. If the learner has already moved on, the late result is dropped. This rule keeps interruptions safe.
 
 ## Screen reading (`vision.js`)

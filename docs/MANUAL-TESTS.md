@@ -28,7 +28,7 @@ Use **study or analysis pages only**, never a live game against a person.
 
 | # | Page | Do this | Expect | Result |
 | --- | --- | --- | --- | --- |
-| R1 | Lichess study, default pieces | Read screen → screenshot | Every square correct | |
+| R1 | Lichess study, default pieces | Screen → screenshot | Every square correct | |
 | R2 | Lichess analysis board, a different piece set | Screenshot | Note the wrong squares, then correct one and read again | |
 | R3 | Chess.com analysis, default pieces | Screenshot | Every square correct | |
 | R4 | Chess.com analysis, "Neo" or another set | Screenshot | Note the wrong squares | |

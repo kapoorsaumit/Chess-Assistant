@@ -182,4 +182,5 @@ def main():
     (out / "timing.json").write_text(json.dumps(log, ensure_ascii=False))
 
 
-main()
+if __name__ == "__main__":
+    main()

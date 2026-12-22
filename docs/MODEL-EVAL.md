@@ -2,7 +2,7 @@
 
 ## What the model does and does not do
 
-The language model is optional. Without one, every board question ("Can I take on e5?", "What if I castle?") is answered by `facts.js`, the rules library (chess.js) and Stockfish 19. When a model is connected it receives the learner's message, the recent conversation and those **verified facts**. Its reply must be JSON. Previewed moves that are not legal are removed, and claims that contradict the facts are replaced. The session refuses help in live games against people **before** any model is asked (core test "fair play and refusals").
+The language model is optional. Without one, every board question ("Can I take on e5?", "What if I castle?") is answered by `facts.js`, the rules library (chess.js) and Stockfish 19. When a model is connected it receives the learner's message, the recent conversation and those **verified facts**. Its reply must be JSON. If a named move, piece, mate or winning claim does not fit the position or the engine, the whole reply is dropped and the board-only answer is used. General advice is not checked. The session refuses help in live games against people **before** any model is asked (core test "fair play and refusals").
 
 So the numbers below measure the **unaided model**: what it says when given the facts, before the app's own checks.
 

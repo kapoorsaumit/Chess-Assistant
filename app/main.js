@@ -121,7 +121,7 @@ const out = {
   },
   silence() { const was = voice.saying, t = performance.now(); voice.silence(); if (was) timings.silence.push(performance.now() - t); },
   status: (s) => { if (s === 'thinking') setState('thinking'); else if (!voice.saying) setState('ready'); },
-  chips(list) { $('chips').replaceChildren(...list.map((c) => h('button', { textContent: c, onclick: () => chip(c) }))); },
+  chips(list) { $('chips').replaceChildren(...list.map((c) => h('button', { textContent: c, onclick: () => chip(c) }))); $('log').scrollTop = $('log').scrollHeight; },
   event(e) { if (!$('trace').hidden) trace(); },
   flip: () => orient(!white),
   saved: () => { if (['play', 'free'].includes(session.mode)) store.set('session', { mode: session.mode, side: session.side, tree: session.tree.toJSON() }); },

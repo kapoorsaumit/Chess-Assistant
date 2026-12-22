@@ -4,7 +4,7 @@ Chess Assistant runs on your own computer. Nothing is installed system-wide and 
 
 ## Run it
 
-Needs Node 20 or newer (22+ recommended) and, for the browser tests, Chrome.
+Needs Node 22 or newer and, for the browser tests, Chrome.
 
 ```
 npm ci
@@ -33,7 +33,7 @@ If Chrome is not found, set `CHROME` to the full path of `chrome.exe`, for examp
 
 ## Add a language model (optional)
 
-A language model lets the coach answer open questions in plain words. Every fact it states is still checked against the board, and wrong claims are replaced.
+A language model lets the coach answer open questions in plain words. Its moves, named pieces, mates and winning claims are checked against the board and engine. A reply that fails is dropped and the board-only answer is used. General advice cannot be checked, so treat it as a suggestion.
 
 Click **Coach** at the bottom of the panel (or **Choose a coach model** in Practice), pick one option, then **Save and test**:
 
@@ -44,7 +44,7 @@ Click **Coach** at the bottom of the panel (or **Choose a coach model** in Pract
 | Anthropic API key | Paid per use | about 1–2 s |
 | OpenAI-compatible key (OpenAI, OpenRouter, Groq, LM Studio) | Depends on the service | depends on the service |
 
-The choice is saved in `.coach.json` next to the app. That file is never committed, and keys stay in it and in the server process. You can also set the same options in `.env` (see `.env.example`). Only your question, the position and the recent conversation are sent to the model you choose. The CLIs run read-only in an empty temporary folder.
+The choice is saved in `.coach.json` next to the app. That file is never committed, and keys stay in it and in the server process. You can also set the same options in `.env` (see `.env.example`). Only your question, the position and the recent conversation are sent to the model you choose. The CLIs run in an empty temporary folder. Claude Code and Codex are started with changes switched off. OpenCode uses its own permission settings, so check those first.
 
 ## Master games
 
@@ -52,7 +52,7 @@ On the free board and in review, the panel under the board shows the moves maste
 
 ## Reading a board from your screen
 
-Practice → **Read screen** takes a screenshot or follows a shared window (Chess.com, Lichess or any 2D board). Check the squares it shows before you trust them: piece styles it has not seen before can be misread. Click a square to correct it, and the correction is learned.
+**Screen** in the top bar takes a screenshot or follows a shared window (Chess.com, Lichess or any 2D board). Check the squares it shows before you trust them: piece styles it has not seen before can be misread. Click a square to correct it, and the correction is learned.
 
 The assistant only reads the screen. It never clicks or moves pieces on other sites, and it will not help during a live game against a person.
 
