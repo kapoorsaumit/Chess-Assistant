@@ -87,6 +87,7 @@ await check('3D board: renders, moves by click, survives losing the graphics con
   const at = (s) => p.evaluate((x) => __coach.boards['3d'].screen(x), s); for (const s of ['f3', 'e5']) { const { x, y } = await at(s); await p.mouse.click(x, y); } await heard(p, /Which two pieces/); for (const s of ['e5', 'g2']) { const { x, y } = await at(s); await p.mouse.click(x, y - 6); } await heard(p, /double attack/); await p.waitForTimeout(3500); if (shots) await p.screenshot({ path: `${shots}/3d-2.png` });
   await p.evaluate(() => __coach.boards['3d'].r.getContext().getExtension('WEBGL_lose_context').loseContext()); await p.waitForSelector('#b2:not([hidden])'); await click(p, 'a2');
 }, { view: '3d', noisy: true });
+await check('slow graphics choose the flat board', async (p) => { await go(p); assert.equal(await p.evaluate(() => document.documentElement.dataset.ready), '2d'); }, { view: 'auto', noisy: true });
 await check('3D on a phone', async (p) => { await go(p); await p.waitForTimeout(700); if (shots) await p.screenshot({ path: `${shots}/3d-phone.png` }); }, { view: '3d', viewport: { width: 375, height: 740 }, isMobile: true, deviceScaleFactor: 2, noisy: true });
 
 console.log(`\n${pass} passed, ${fail} failed`); await browser.close(); server.kill(); process.exitCode = fail ? 1 : 0;

@@ -12,7 +12,7 @@ import { shareCards } from './ui/cards.js';
 const $ = (id) => document.getElementById(id);
 const store = { get(k, d) { try { return JSON.parse(localStorage.getItem(`chess-assistant.${k}`)) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(`chess-assistant.${k}`, JSON.stringify(v)); } catch { /* storage off */ } } };
 export const h = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); for (const [k, v] of Object.entries(props.attrs || {})) e.setAttribute(k, v); e.append(...kids.flat().filter((x) => x != null)); return e; };
-const settings = { level: 1, coaching: 'normal', skill: 4, sound: true, view: '3d', handsFree: false, ...store.get('settings', {}) };
+const settings = { level: 1, coaching: 'normal', skill: 4, sound: true, view: 'auto', handsFree: false, ...store.get('settings', {}) };
 const saveSettings = () => store.set('settings', settings);
 
 // ---------- boards ----------
@@ -265,4 +265,9 @@ function route() {
 addEventListener('popstate', route);
 voice.synth?.getVoices(); // starts loading voices
 setView('2d'); route();
-if (settings.view === '3d') load3d().then((ok) => { if (ok) setView('3d'); document.documentElement.dataset.ready = view; }); else document.documentElement.dataset.ready = '2d';
+if (settings.view !== '2d') load3d().then((ok) => {
+  if (ok) setView('3d');
+  // without a graphics card 3D would lag, so stay flat unless the learner asked for 3D
+  if (ok && settings.view === 'auto' && boards['3d'].cost() > 60) { setView('2d'); }
+  document.documentElement.dataset.ready = view;
+}); else document.documentElement.dataset.ready = '2d';

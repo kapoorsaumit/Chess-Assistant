@@ -115,12 +115,15 @@ export class Board3D {
     return hit ? hit.object.userData.sq : flat;
   }
   screen(s) { const v = this.pos(s).project(this.cam), b = this.r.domElement.getBoundingClientRect(); return { x: b.left + (v.x + 1) / 2 * b.width, y: b.top + (1 - v.y) / 2 * b.height }; }
+  /** Milliseconds to really draw one frame on this device. */
+  cost() { const g = this.r.getContext(), px = new Uint8Array(4); this.r.render(this.scene, this.cam); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); const t = performance.now(); for (let i = 0; i < 2; i++) { this.r.render(this.scene, this.cam); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, px); } return (performance.now() - t) / 2; }
   wake() { if (!this.raf) this.raf = requestAnimationFrame((t) => this.frame(t)); }
   frame(t) {
     this.raf = 0;
     if (!this.geo || !this.el.clientWidth) return;
     this.anim = this.anim.filter((a) => { const k = a.ms ? Math.min(1, Math.max(0, (t - a.t) / a.ms)) : 1, e = k * k * (3 - 2 * k); a.m.position.lerpVectors(a.from, a.to, e); a.m.position.y += a.lift * Math.sin(Math.PI * e); if (k === 1) a.end?.(); return k < 1; });
     this.r.render(this.scene, this.cam);
-    if (this.anim.length) { if (this.lastT) this.frames.push(t - this.lastT); this.lastT = t; this.wake(); } else this.lastT = 0;
+    if (this.lastT) { this.frames.push(t - this.lastT); if (this.frames.length > 400) this.frames.shift(); }
+    if (this.anim.length) { this.lastT = t; this.wake(); } else this.lastT = 0;
   }
 }
