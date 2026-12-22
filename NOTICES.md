@@ -9,4 +9,8 @@
 | Chess set, boards, animation | Original work in this repository | Modelled in code, see `art/` |
 | Lora | SIL OFL 1.1 | Caption font in the hero animation only |
 
-This repository has no licence of its own yet. The owner should choose one before publishing.
+Chess Assistant itself is licensed under GPL-3.0 (see LICENSE), the same licence as Stockfish.
+
+| Online service | Terms | Notes |
+| --- | --- | --- |
+| Lichess opening explorer | Free public API | Move statistics only, fetched one request at a time and cached. No game data is stored in this repository. |
