@@ -91,6 +91,8 @@ export function whyNoCastle(chess, side = 'k') {
   const c = chess.turn(), r = c === 'w' ? 1 : 8, foe = other(c);
   const rights = chess.getCastlingRights(c);
   const word = side === 'k' ? 'kingside' : 'queenside';
+  const home = chess.get(`e${r}`)?.type === 'k' && chess.get(`${side === 'k' ? 'h' : 'a'}${r}`)?.type === 'r';
+  if (!rights[side] && home) return `This position no longer allows castling ${word}. The king or that rook must have already moved earlier in the game.`;
   if (!rights[side]) return `You cannot castle ${word}, because the king or that rook has already moved.`;
   if (chess.isCheck()) return 'You cannot castle while your king is in check.';
   const between = side === 'k' ? ['f', 'g'] : ['b', 'c', 'd'];

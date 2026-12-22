@@ -9,13 +9,14 @@ import * as M from './coach.mjs';
 const here = path.dirname(fileURLToPath(import.meta.url)), root = path.join(here, 'dist'), envFile = path.join(here, '.env'), saved = path.join(here, '.coach.json');
 if (existsSync(envFile)) for (const l of readFileSync(envFile, 'utf8').split(/\r?\n/)) { const m = l.match(/^\s*([A-Z_]+)\s*=\s*(.*?)\s*$/); if (m && m[2] && !(m[1] in process.env)) process.env[m[1]] = m[2]; }
 const E = process.env, PORT = +(E.PORT || 5173), HOST = E.HOST || '127.0.0.1', LOCAL = ['127.0.0.1', 'localhost', '::1'].includes(HOST);
+const OWN = /^(127\.0\.0\.1|localhost|\[::1\])(:\d+)?$/i;
 let cfg = M.load(E, saved);
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.wasm': 'application/wasm', '.webp': 'image/webp', '.glb': 'model/gltf-binary', '.txt': 'text/plain; charset=utf-8', '.svg': 'image/svg+xml' };
 const TITLES = { 'castle-v1': 'Is the e5 pawn free?', 'fork-v1': 'One knight, two targets', 'mate-v1': 'Nowhere to run' };
 const SAMPLE = { message: 'In one sentence, why castle early?', level: 1, conversation: [], facts: { fen: 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1', legal: 20 } };
 
 const json = (res, code, o) => { res.writeHead(code, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(o)); };
-const sameOrigin = (req) => !req.headers.origin || new URL(req.headers.origin).host === req.headers.host;
+const sameOrigin = (req) => !req.headers.origin || (URL.canParse(req.headers.origin) && new URL(req.headers.origin).host === req.headers.host);
 const fromHere = (req) => ['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.remoteAddress);
 async function body(req, max) { let raw = ''; for await (const c of req) { raw += c; if (raw.length > max) throw Object.assign(new Error('too long'), { code: 413 }); } return JSON.parse(raw || '{}'); }
 
@@ -38,13 +39,15 @@ async function explore(fen) {
 let active = 0;
 http.createServer(async (req, res) => {
   res.setHeader('x-content-type-options', 'nosniff'); res.setHeader('referrer-policy', 'no-referrer');
-  const url = new URL(req.url, 'http://x');
+  let url; try { url = new URL(`http://x${req.url.startsWith('/') ? '' : '/'}${req.url}`); } catch { return json(res, 400, { error: 'bad address' }); }
+  // a web page that points its own domain at this computer must not reach the app
+  if (LOCAL && !OWN.test(req.headers.host || '')) return json(res, 403, { error: 'not allowed' });
   try {
     if (url.pathname === '/api/status') { const [clis, ollama] = await Promise.all([M.installedClis(), M.ollamaModels(AbortSignal.timeout(800))]); return json(res, 200, { ...M.describe(cfg), clis, ollama, configurable: LOCAL }); }
     if (url.pathname.startsWith('/api/') && req.method === 'POST' && (!/json/.test(req.headers['content-type'] || '') || !sameOrigin(req))) return json(res, 403, { error: 'not allowed' });
     if (url.pathname === '/api/config' && req.method === 'POST') {
       if (!LOCAL || !fromHere(req)) return json(res, 403, { error: 'Settings can only be changed on the computer running the app.' });
-      const b = await body(req, 4000), next = M.clean({ ...b, key: b.key || (b.kind === cfg.kind ? cfg.key : undefined) });
+      const b = await body(req, 4000), next = M.withKey(b, cfg);
       M.save(saved, next); cfg = next; return json(res, 200, M.describe(cfg));
     }
     if (url.pathname === '/api/ollama/pull' && req.method === 'POST') {

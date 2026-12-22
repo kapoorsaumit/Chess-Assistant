@@ -4,9 +4,15 @@ import { Chess, DEFAULT_POSITION } from 'chess.js';
 
 export const START = DEFAULT_POSITION;
 
+/** Checks what the rules library does not: the side that just moved cannot be in check. */
+function validate(fen) {
+  const c = new Chess(fen), king = c.findPiece({ type: 'k', color: c.turn() === 'w' ? 'b' : 'w' })[0];
+  if (king && c.isAttacked(king, c.turn())) throw new Error('the side that just moved is still in check, so check whose turn it is');
+}
+
 export class Tree {
   constructor(fen = START, headers = {}) {
-    new Chess(fen); // throws on an invalid position
+    validate(fen); // throws on an impossible position
     this.nodes = new Map();
     this.headers = headers;
     this.nextId = 0;
@@ -143,8 +149,17 @@ export class Tree {
 
   static fromPgn(text) {
     const headers = {};
-    let body = text.replace(/^\uFEFF/, '').replace(/^\s*\[(\w+)\s+"((?:[^"\\]|\\.)*)"\]\s*$/gm, (_, k, v) => { headers[k] = v.replace(/\\(.)/g, '$1'); return ''; });
+    // one game only: stop where a second set of headers begins
+    const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => !l.startsWith('%'));
+    let started = false, depth = 0, end = lines.length;
+    for (const [i, l] of lines.entries()) {
+      if (!depth && /^\s*\[\w+\s+"/.test(l)) { if (started) { end = i; break; } continue; }
+      if (l.trim()) started = true;
+      for (const ch of l) { if (ch === '{') depth = 1; else if (ch === '}') depth = 0; }
+    }
+    let body = lines.slice(0, end).join('\n').replace(/^\s*\[(\w+)\s+"((?:[^"\\]|\\.)*)"\]\s*$/gm, (_, k, v) => { headers[k] = v.replace(/\\(.)/g, '$1'); return ''; });
     const { FEN, SetUp, Result, ...rest } = headers;
+    if (rest.Variant && !/^(standard|from position)$/i.test(rest.Variant)) throw new Error(`This is a ${rest.Variant} game. Only standard chess is supported.`);
     const tree = new Tree(FEN || START, rest);
     const re = /\{([^}]*)\}|;([^\n]*)|\$(\d+)|([()])|(1-0|0-1|1\/2-1\/2|\*)|(\d+\.(?:\.\.)?|\.\.\.)|([^\s(){};$]+)/g;
     let at = tree.root;

@@ -169,7 +169,7 @@ function modelSheet() {
     extra.replaceChildren(...{
       off: [h('p', { textContent: 'Board questions are still answered on this computer by Stockfish and the rules of chess.' })],
       ollama: o.running ? [h('label', {}, 'Model', h('select', { onchange: (e) => { model.value = e.target.value; } }, [h('option', { textContent: o.models.length ? 'pick one' : 'none installed yet', value: '' }), ...o.models.map((m) => h('option', { value: m, textContent: m, selected: m === cur.model }))])), h('p', { textContent: 'Get a small free model (about 2 GB, one time):' }), h('div', { className: 'row' }, ['llama3.2:3b', 'qwen3:1.7b', 'gemma3:4b'].map((m) => h('button', { textContent: `Download ${m}`, onclick: (e) => pull(m, e.target) })))] : [h('p', { textContent: 'Ollama is not running. Install it from ollama.com (free), open it, then reopen this panel.' }), h('a', { href: 'https://ollama.com/download', target: '_blank', rel: 'noopener', textContent: 'Download Ollama' })],
-      cli: [h('label', {}, 'Program', cli), mLbl, h('p', { textContent: 'Uses your existing login and plan for that program. Answers take a few seconds. It runs read-only in an empty folder.' })],
+      cli: [h('label', {}, 'Program', cli), mLbl, h('p', { textContent: 'Uses your existing login and plan for that program. Answers take a few seconds. Claude Code and Codex run in an empty folder with changes switched off. OpenCode uses its own permission settings.' })],
       anthropic: [kLbl, mLbl, h('p', { textContent: 'Paid per use by Anthropic. The key stays on this computer.' })],
       openai: [uLbl, kLbl, mLbl, h('p', { textContent: 'Works with OpenAI, OpenRouter, Groq, LM Studio or any OpenAI-compatible server. The key stays on this computer.' })],
     }[k]);

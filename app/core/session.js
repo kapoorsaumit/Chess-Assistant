@@ -80,7 +80,7 @@ export class Session {
   // ---------- starting points ----------
   #reset(kind, detail, tree, extra = {}) {
     const t = this.begin(kind, detail);
-    Object.assign(this, { tree, quiz: null, pending: null, hints: 0, lesson: null, puzzle: null, review: null, context: {}, asked: 0, ...extra });
+    Object.assign(this, { tree, quiz: null, pending: null, hints: 0, over: false, lesson: null, puzzle: null, review: null, context: {}, asked: 0, ...extra });
     this.home = tree.current;
     this.show();
     return t;
@@ -136,12 +136,21 @@ export class Session {
     else if (what === 'forward') ok = T.forward();
     else if (what === 'game') ok = T.toGame();
     else ok = T.goto(what);
+    this.over = false;
     this.show();
     this.out.status('ready');
+    this.#resume(t);
     return !!ok && this.live(t);
   }
 
-  stop() { this.begin('stop'); this.show(this.marks || []); this.out.status('ready'); }
+  stop() { const t = this.begin('stop'); this.show(this.marks || []); this.out.status('ready'); this.#resume(t); }
+
+  /** If it is the bot's turn in the real game, let it move. Any question asked meanwhile would otherwise strand it. */
+  #resume(t) {
+    if (this.mode !== 'play' || !this.live(t) || !this.tree.onGame() || this.over) return;
+    const c = this.tree.chess();
+    if (c.turn() !== this.side && !F.ending(c)) this.#bot(t);
+  }
 
   /** Click, drag or keyboard. */
   async boardMove(from, to, promotion) {
@@ -181,24 +190,40 @@ export class Session {
     const text = raw.trim().slice(0, 400);
     if (!text) return;
     const t = this.begin('ask', text);
+    await this.#answer(t, text);
+    this.#resume(t);
+  }
+
+  async #answer(t, text) {
     this.talk.push({ who: 'learner', text });
     let c = this.tree.chess();
-    const it = parse(text, c, this.context);
+    const it = parse(text, c, { ...this.context, side: this.side });
     if (it.type === 'stop') { this.show(); this.out.status('ready'); return; }
-    if (it.type === 'fairplay') return void this.say(t, ['Then I will stay quiet. Outside help is not allowed in live games. Bring me the game when it is over and we will go through it.'], []);
+    if (it.type === 'fairplay' && this.mode !== 'review') return void this.say(t, ['Then I will stay quiet. Outside help is not allowed in live games. Bring me the game when it is over and we will go through it.'], []);
+    if (it.type === 'chat') return void this.say(t, [it.hello ? 'Hello. Try a move, or ask me what happens if you play it.' : 'Any time. What would you like to try next?']);
+    if (it.type === 'wrongturn') return void this.say(t, [`It is ${colorName(c.turn())}'s move here. Try a move for ${colorName(c.turn())} first, then ask what ${it.color === 'w' || it.color === 'white' ? 'White' : 'Black'} can do.`]);
+    if (it.type === 'resign' || it.type === 'draw') {
+      if (this.mode !== 'play' || this.over || F.ending(c)) return void this.say(t, ['There is no game against the bot to end here.']);
+      if (it.type === 'draw') return void this.say(t, [c.isDraw() ? F.ending(c) : 'I would rather play on. If a position repeats three times, you can claim a draw.']);
+      this.over = true; this.tree.result = this.side === 'w' ? '0-1' : '1-0'; this.out.saved?.();
+      return void this.say(t, ['You resigned. Shall we look at where it turned?'], ['Review this game', 'New game']);
+    }
+    if (it.type === 'about') return void this.#about(t, c, it);
     if (it.type === 'flip') { this.out.flip?.(); return void this.say(t, ['Flipped.']); }
     if (it.type === 'define') return void this.say(t, [GLOSSARY[it.term]]);
     if (it.type === 'back') { this.quiz = null; this.pending = null; this.mode === 'play' && this.tree.onGame() ? this.tree.undo(it.steps) : this.tree.back(it.steps); this.show(); return void this.say(t, [`Back ${it.steps === 1 ? 'one move' : `${it.steps} moves`}.`]); }
 
     // "what if I castle instead?" means: from the decision, not from this side line
-    let found = matchMoves(text, c, this.context);
+    let found = it.avoid ? { moves: [], named: false } : matchMoves(text, c, this.context);
+    if (it.avoid && !this.tree.onGame()) { this.quiz = null; this.pending = null; this.tree.goto(this.#decision()); c = this.tree.chess(); this.show(); }
     if (it.back || (this.quiz && found.named) || (!found.moves.length && found.named && !this.tree.onGame())) {
       const home = this.#decision();
       const alt = matchMoves(text, this.tree.chess(home), this.context);
       if (alt.moves.length || it.back) { this.quiz = null; this.pending = null; this.tree.goto(home); c = this.tree.chess(); found = alt; this.show(); }
     }
     if (found.moves.length > 1) {
-      const kinds = found.moves.map((m) => `the ${NAMES[m.piece]} on ${m.from}`);
+      const kinds = [...new Set(found.moves.map((m) => `the ${NAMES[m.piece]} on ${m.from}`))];
+      if (kinds.length === 1) return void this.say(t, [{ text: `${kinds[0][0].toUpperCase()}${kinds[0].slice(1)} can go to ${list([...new Set(found.moves.map((m) => m.to))])}.`, marks: [{ at: found.moves[0].from, kind: 'candidate' }] }], found.moves.slice(0, 4).map((m) => m.san));
       if (new Set(found.moves.map((m) => m.to)).size === 1 || !found.to) return void this.say(t, [found.moves.length > 5 ? 'Several moves fit that. Which square do you mean?' : `Which one: ${kinds.slice(0, -1).join(', ')} or ${kinds[kinds.length - 1]}?`], found.moves.slice(0, 4).map((m) => m.san));
     }
     if (found.moves.length) {
@@ -215,6 +240,16 @@ export class Session {
     return this.#topic(t, it.otherwise, text, c);
   }
 
+  #about(t, c, it) {
+    if (it.empty) return void this.say(t, [c.get(it.empty) ? `The piece on ${it.empty} is a ${NAMES[c.get(it.empty).type]}.` : `There is no ${it.kind || 'piece'} on ${it.empty}.`]);
+    const one = (sq) => {
+      const p = c.get(sq), foe = other(p.color), hit = c.attackers(sq, foe), help = c.attackers(sq, p.color), aims = F.targetsOf(c, sq);
+      const safe = p.type === 'k' ? (hit.length ? 'is in check' : 'is not in check') : !hit.length ? 'is not attacked' : F.inDanger(c, p.color).some((x) => x.square === sq) ? help.length ? 'is attacked by something cheaper' : 'is attacked and has no defender' : `is attacked, but ${help.length === 1 ? 'one piece defends it' : `${help.length} pieces defend it`}`;
+      return { text: `${colorName(p.color)}'s ${NAMES[p.type]} on ${sq} ${safe}.${aims.length ? ` It threatens the ${list(aims.map((x) => `${NAMES[x.type]} on ${x.square}`))}.` : ''}`, marks: [{ at: sq, kind: hit.length && !/defend/.test(safe) ? 'threat' : 'candidate' }, ...aims.map((x) => ({ from: sq, to: x.square, kind: 'threat' }))] };
+    };
+    return void this.say(t, (it.squares || [it.square]).slice(0, 3).map(one), ['What is attacked?', 'Best move']);
+  }
+
   // ---------- behaviour ----------
   #decision() {
     if (this.mode === 'learn' || this.mode === 'review') return this.home;
@@ -226,6 +261,7 @@ export class Session {
     if (this.lesson) return this.#lessonMove(t, mv, before);
     if (this.review?.retry) return this.#retryMove(t, mv);
     if (this.puzzle?.accept) return this.#lessonMove(t, mv, before, this.puzzle);
+    if (this.over) return void this.say(t, ['That game is over.'], ['New game', 'Review this game']);
     if (this.mode === 'play' && T.onGame()) {
       if (before.turn() !== this.side) return void this.say(t, ['Give me a second, it is my turn.']);
       T.commit(mv.san); this.show(); this.#event('commit', mv.san);
@@ -388,6 +424,13 @@ export class Session {
       if (item && T.current === this.home) { this.hints = 4; T.preview(item.accept[0]); this.show(); this.progress?.finish(item.id, { solved: false, tag: item.tag }); return void this.say(t, [`${item.accept[0]}.`, item.why || item.after], [item.group ? 'Next lesson' : 'Next puzzle', 'Go back']); }
       topic = 'best';
     }
+    if (topic === 'next') {
+      if (F.ending(c)) return void this.say(t, [F.ending(c)]);
+      const r = await this.think(t, c.fen(), { depth: 14 });
+      if (r.stale) return;
+      if (r.none) return void this.say(t, ['The engine is unavailable, so I cannot continue the line.']);
+      return this.#whatIf(t, c.moves({ verbose: true }).find((m) => m.from + m.to + (m.promotion || '') === r.move), false);
+    }
     if (topic === 'repeat') return void this.say(t, this.last.map(({ text: x, marks }) => ({ text: x, marks })));
     if (topic === 'back') { this.quiz = null; T.goto(this.#decision()); this.show(); return void this.say(t, ['Back at the decision.']); }
     const over = F.ending(c);
@@ -455,7 +498,7 @@ export class Session {
     try { a = await this.provider.ask({ text, facts, talk: this.talk.slice(-8) }, t.signal); } catch (e) { this.#event('model', `failed: ${e.message}`); }
     if (!this.live(t)) { this.#event('dropped', 'late model reply'); return true; }
     this.out.status('ready');
-    const ok = a && checkModel(a, c);
+    const ok = a && checkModel(a, c, r.none ? null : r);
     this.#event('model', ok ? 'accepted' : 'rejected');
     if (!ok) return false;
     const T = this.tree;
@@ -524,7 +567,7 @@ export class Session {
 }
 
 /** Accepts a model reply only if its line is legal and every move it names exists somewhere in that line. */
-export function checkModel(a, c) {
+export function checkModel(a, c, engine = null) {
   if (!a || !Array.isArray(a.say) || !a.say.length || a.say.some((s) => typeof s !== 'string')) return null;
   const preview = Array.isArray(a.preview) ? a.preview.slice(0, 6) : [];
   const p = new c.constructor(c.fen()), legal = new Set(p.moves().map(strip)), done = [];
@@ -533,6 +576,28 @@ export function checkModel(a, c) {
   const played = new Set(c.history().map(strip));
   const text = a.say.join(' ');
   for (const m of text.match(/\b(?:O-O(?:-O)?|[KQRBN][a-h]?[1-8]?x?[a-h][1-8]|[a-h]x[a-h][1-8](?:=[QRBN])?)\b/g) || []) if (!legal.has(strip(m)) && !played.has(strip(m))) return null;
+  // every position the reply can be talking about
+  const seen = [c], walk = new c.constructor(c.fen());
+  for (const s of done) { walk.move(s); seen.push(new c.constructor(walk.fen())); }
+  const kind = (w) => Object.keys(NAMES).find((k) => NAMES[k] === w.toLowerCase());
+  // "the knight on e5" must be there
+  for (const [, w, sq] of text.matchAll(/\b(pawn|knight|bishop|rook|queen|king) (?:on|at) ([a-h][1-8])\b/gi)) if (!seen.some((p2) => p2.get(sq)?.type === kind(w))) return null;
+  // "knight to e5", "bishop takes f7" must be possible, or already played
+  for (const [, w, sq] of text.matchAll(/\b(pawn|knight|bishop|rook|queen|king) (?:to|takes|captures|x) ([a-h][1-8])\b/gi)) if (!seen.some((p2) => p2.moves({ verbose: true }).some((m) => m.to === sq && m.piece === kind(w))) && !c.history({ verbose: true }).some((m) => m.to === sq && m.piece === kind(w))) return null;
+  if (/\bcastle (now|here|immediately|right away|next)\b/i.test(text) && !seen.some((p2) => p2.moves().some((m) => m.startsWith('O-O')))) return null;
+  // evaluations and mates only when the engine says the same
+  const mates = seen.some((p2) => p2.isCheckmate() || p2.moves().some((m) => m.endsWith('#')));
+  if (/\b(mate in \w+|forced mate|forces? (check)?mate)\b/i.test(text) && engine?.mate === undefined) return null;
+  if (/\b(is|it's|that's|gives|delivers) (check)?mate\b/i.test(text) && !/\bnot\b/i.test(text) && !mates) return null;
+  if (/[+\-−]\d+(\.\d+)?\b/.test(text)) return null;
+  const claim = text.match(/\b(white|black)\b[^.]*\b(winning|won|lost|losing|crushing|decisive)\b/i);
+  if (claim) {
+    if (!engine) return null;
+    const good = /losing|lost/i.test(claim[2]) ? other(claim[1][0].toLowerCase()) : claim[1][0].toLowerCase(), v = engine.mate !== undefined ? Math.sign(engine.mate || -1) * 9999 : engine.cp;
+    if (v * (c.turn() === good ? 1 : -1) < 150) return null;
+  }
+  // "hanging" or "undefended" must match the board
+  for (const [, w, sq] of text.matchAll(/\b(pawn|knight|bishop|rook|queen) on ([a-h][1-8]) (?:is |was )?(?:hanging|undefended|unprotected|loose|free)\b/gi)) if (!seen.some((p2) => p2.get(sq)?.type === kind(w) && !p2.attackers(sq, p2.get(sq).color).length)) return null;
   const squares = (Array.isArray(a.squares) ? a.squares : []).filter((s) => /^[a-h][1-8]$/.test(s)).slice(0, 4);
   return { say: a.say.slice(0, 4).map((s) => s.slice(0, 300)), preview: done, squares };
 }

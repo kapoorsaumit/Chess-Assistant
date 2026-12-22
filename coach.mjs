@@ -33,7 +33,13 @@ export function clean(c) {
   return o;
 }
 
-export function save(file, c) { writeFileSync(file, JSON.stringify(c, null, 1)); }
+/** A saved key is reused only for the exact service it was entered for, never for a new address. */
+export function withKey(next, old) {
+  const a = clean(next), b = clean(old);
+  return clean({ ...a, key: a.key || (a.kind === b.kind && (a.url || '') === (b.url || '') ? b.key : undefined) });
+}
+
+export function save(file, c) { writeFileSync(file, JSON.stringify(c, null, 1), { mode: 0o600 }); }
 
 /** What the page may know: never the key itself. */
 export function describe(c) {
